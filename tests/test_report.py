@@ -228,3 +228,43 @@ def test_main_writes_report_and_readme(world, tmp_path, capsys):
     assert rc == 0
     assert (results / "REPORT.md").read_text(encoding="utf-8").startswith("# Evaluation report")
     assert "| One agent |" in readme.read_text(encoding="utf-8")
+
+
+def test_step_time_shows_the_judge_step_apart_from_the_cumulative_wait(world):
+    dataset, results = world
+    text, configs = rp.build_report(results, dataset, NOTES)
+    by = {c.name: c for c in configs}
+    row = rp.step_time_row(by["verifier"], by["subagents"])
+    # step net 4.0 and wall-clock wait 0.5 per item; cumulative wait 2; review wait 0.5
+    assert row == ["Plus verifier", "4.0 / 4.0 s", "0.5 / 0.5 s", "2/2", "2.0 / 2.0 s",
+                   "0.5 / 0.5 s"]  # fmt: skip
+    assert "## Time added by the judge step" in text
+    assert "Median wall-clock wait" in text
+
+
+def test_observations_count_verdicts_and_zero_specialist_items(world):
+    dataset, results = world
+    checks = [
+        {"verdict": "uncertain", "source": "limit_reached"},
+        {"verdict": "confirmed", "source": "agent"},
+    ]
+    cum = {"model_calls": 9, "tool_calls": 6, "input_tokens": 2000, "output_tokens": 200,
+           "duration_s": 20, "wait_s_sum": 3, "wait_s_wall": 2, "net_duration_s": 8.0}  # fmt: skip
+    save(results, "verifier", "item_001", [{**HIT, "agent": "bug_reviewer/sub1"}],
+         result_block(calls=1, verifications=checks), cumulative=cum)  # fmt: skip
+    save(
+        results, "subagents", "item_002", [], result_block(children=[]), reused_from="orchestrator"
+    )
+    text, configs = rp.build_report(results, dataset, NOTES)
+    by = {c.name: c for c in configs}
+    assert rp.verdict_counts(by["verifier"]) == {
+        "checks": 2,
+        "confirmed": 1,
+        "uncertain": 1,
+        "rejected": 0,
+        "limit_reached": 1,
+    }
+    assert rp.zero_specialist_items(by["subagents"]) == ([], ["item_002"])
+    assert "## Observations" in text
+    assert "1 of 2 checks ended `limit_reached`" in text
+    assert "reused from `orchestrator`: item_002" in text

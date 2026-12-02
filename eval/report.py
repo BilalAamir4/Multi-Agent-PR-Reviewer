@@ -151,7 +151,7 @@ def metric_row(cd: ConfigData, dataset: Path, bucket: str) -> list[str]:
 MAIN_HEADER = [
     "Configuration", "Items", "Recall (strict)", "Precision (strict / adjusted)",
     "False alarms per clean PR", "Location-only recall / precision", "Mean tokens per review",
-    "Est. cost per review", "Median net time", "Median wait",
+    "Est. cost per review", "Median net time", "Median wall-clock wait",
 ]  # fmt: skip
 
 
@@ -237,6 +237,109 @@ def judge_drops(
     return out
 
 
+def step_time_row(cd: ConfigData, saved: ConfigData) -> list[str]:
+    """Median / mean net time and wall-clock wait of the judge step alone, how many items it
+    waited on, and the cumulative and review-only waits (decision 0013, D7)."""
+    steps = [run.get("result", {}) for run in cd.runs.values()]
+    net = [float(r.get("net_duration_s") or 0) for r in steps]
+    wait = [float(r.get("wait_s_wall") or r.get("wait_s") or 0) for r in steps]
+    cum = [c["wait_s"] for c in cd.costs.values()]
+    review = [c["wait_s"] for c in saved.costs.values()]
+
+    def mm(xs: list[float]) -> str:
+        return f"{fmt(median(xs), 1)} / {fmt(mean(xs), 1)} s"
+
+    return [TITLES[cd.name], mm(net), mm(wait), f"{sum(1 for w in wait if w > 0)}/{len(wait)}",
+            mm(cum), mm(review)]  # fmt: skip
+
+
+def verdict_counts(cd: ConfigData) -> dict[str, int]:
+    """Verdicts, and how many checks ended ``limit_reached``, over a judge row's run files."""
+    out = {"checks": 0, "confirmed": 0, "uncertain": 0, "rejected": 0, "limit_reached": 0}
+    for run in cd.runs.values():
+        for v in run.get("result", {}).get("verifications") or []:
+            out["checks"] += 1
+            if v.get("verdict") in ("confirmed", "uncertain", "rejected"):
+                out[v["verdict"]] += 1
+            out["limit_reached"] += int(v.get("source") == "limit_reached")
+    return out
+
+
+def zero_specialist_items(cd: ConfigData) -> tuple[list[str], list[str]]:
+    """``(fresh, reused)`` items whose orchestrator called no specialist (empty ``children``):
+    reviewed in this row, and copied from another row."""
+    fresh, reused = [], []
+    for item_id, run in sorted(cd.runs.items()):
+        if run.get("result", {}).get("children") == []:
+            (reused if run.get("reused_from") else fresh).append(item_id)
+    return fresh, reused
+
+
+def observations(loaded: dict[str, ConfigData | None], dataset: Path) -> list[str]:
+    """Points worth reading next to the tables. Numbers come from the loaded rows; the
+    ``dev_multi_pr`` point cites the stage 4 records (development data, not evaluation data)."""
+    out: list[str] = []
+    sub, orch = loaded.get("subagents"), loaded.get("orchestrator")
+    ver, jud = loaded.get("verifier"), loaded.get("judge")
+    if jud is not None:
+        v = verdict_counts(jud)
+        fp = jud.score["aggregates"]["strict"]["all"]["fp"]
+        out.append(
+            f"- **The orchestrator as judge dropped nothing.** It confirmed {v['confirmed']} of "
+            f"{v['checks']} findings ({v['uncertain']} uncertain, {v['rejected']} rejected), "
+            f"including all {fp} strict false alarms, so row 4b scores the same as row 3."
+        )
+    if ver is not None:
+        v = verdict_counts(ver)
+        first = next(iter(ver.runs.values()), {})
+        lim = first.get("result", {}).get("limits") or {}
+        limits = (
+            f"{lim.get('max_model_calls')} model calls and {lim.get('max_tool_calls')} tool calls "
+            "per finding (`limits.verifier_per_finding`)"
+            if lim
+            else "see `config/review.yaml`"
+        )
+        out.append(
+            f"- **The verifier row is limited by its call budget.** {v['limit_reached']} of "
+            f"{v['checks']} checks ended `limit_reached` and were kept as `uncertain` (only "
+            f"`rejected` is dropped); {v['confirmed']} confirmed, {v['rejected']} rejected. "
+            f"Per-check limits: {limits}. A re-run with a larger limit is pending: it changes a "
+            "limit after seeing results, so it needs a decision record and its own row."
+        )
+    if sub is not None:
+        hits = subagent_only_hits(sub, orch)
+        missed = sum(1 for h in hits if h[3])
+        out.append(
+            f"- **Sub-agents found no new bug.** {len(hits)} strict hits of `subagents` came from "
+            f"`*/sub<k>` findings; the `orchestrator` row, without spawning, missed {missed} of "
+            "them."
+        )
+    if sub is not None and orch is not None:
+        a, b = (cd.score["aggregates"]["strict"]["all"] for cd in (orch, sub))
+        ca, cb = (cost_summary(cd, dataset, "all") for cd in (orch, sub))
+        if ca["usd"] and cb["usd"] and ca["net"] and cb["net"]:
+            out.append(
+                f"- **Sub-agents cost {cb['usd'] / ca['usd']:.1f}x and took "
+                f"{cb['net'] / ca['net']:.1f}x the median net time of the `orchestrator` row** "
+                f"for {b['recall'] - a['recall']:+.2f} strict recall ({a['tp']} to {b['tp']} "
+                f"hits); strict precision {fmt(a['precision'])} to {fmt(b['precision'])}."
+            )
+    if sub is not None:
+        fresh, reused = zero_specialist_items(sub)
+        out.append(
+            "- **Orchestrator calling no specialist** (the `item_010` behaviour): reviewed "
+            f"afresh in `subagents`: {', '.join(fresh) or 'none'}; reused from `orchestrator`: "
+            f"{', '.join(reused) or 'none'}."
+        )
+    out.append(
+        "- **The cross-file defect of the dev fixture `dev_multi_pr`** (`reports.py:15-17`, a "
+        "`None` from `unit_price` in another file) was found only when `bug_reviewer` ran alone "
+        "in stage 4A (decision 0012); the orchestrator end-to-end run (4A) and the full graph "
+        "run (4B, decision 0013) did not report it."
+    )
+    return out
+
+
 def rerun_lines(results: Path, ids: list[str], config: str) -> list[str]:
     """Items with more than one recorded run or a ``rerun_required`` run, with the reasons."""
     lines = []
@@ -289,10 +392,14 @@ def build_report(
         *table(MAIN_HEADER, [metric_row(cd, dataset, "all") for cd in configs]),
         "",
         "Net time removes rate-limit waiting (D7); for orchestrated rows the removed wait is the "
-        "wall-clock union `wait_s_wall`. `verifier` and `judge` cost and time are cumulative "
-        "(the `subagents` review plus the step). Reused `subagents` items carry the cost of the "
-        "orchestrator review they were copied from. Adjusted precision is `-` until "
-        "`manual_labels.json` exists for the configuration (blind labelling, D9b).",
+        "wall-clock union `wait_s_wall`, for the single agent the summed wait. `verifier` and "
+        "`judge` cost and time are cumulative: per item, the `subagents` review plus the judge "
+        "step (net time plus net time, wall-clock wait plus wall-clock wait). The two medians "
+        "are taken separately over the 20 items, so they need not add up, and a step that adds "
+        'wait only to items away from the middle leaves the median wait unchanged (see "Time '
+        'added by the judge step"). Reused `subagents` items carry the cost of the orchestrator '
+        "review they were copied from. Adjusted precision is `-` until `manual_labels.json` "
+        "exists for the configuration (blind labelling, D9b).",
         "",
     ]
     unl = {
@@ -400,6 +507,26 @@ def build_report(
              "Dropped false alarms (precision gained)", "Dropped other", "Bugs lost (tp)"],
             rows,
         )  # fmt: skip
+
+    out += ["", "## Time added by the judge step", ""]
+    if saved is None or not judged:
+        out += ["No judge row is complete."]
+    else:
+        out += [
+            "The judge step alone, per item (0 when an item has no findings), next to the "
+            "cumulative wall-clock wait of the main table and the `subagents` review's own wait. "
+            "Medians and means over the 20 items.",
+            "",
+            *table(
+                ["Judge", "Step net (median / mean)", "Step wait (median / mean)",
+                 "Items where the step waited", "Cumulative wait (median / mean)",
+                 "`subagents` review wait (median / mean)"],
+                [step_time_row(cd, saved) for cd in judged],
+            ),
+        ]  # fmt: skip
+
+    out += ["", "## Observations", ""]
+    out += observations(loaded, dataset)
 
     out += ["", "## Reused and re-run items", ""]
     if sub is not None:
