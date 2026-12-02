@@ -1,0 +1,121 @@
+{
+  "result": {
+    "status": "complete",
+    "agent": "verifier",
+    "notes": [],
+    "error_class": null,
+    "error": null,
+    "limit": null,
+    "reset_at": null,
+    "findings": [],
+    "dropped": [],
+    "summary": null,
+    "model_id": null,
+    "prompt_version": "4fb90e13fd02",
+    "limits": {
+      "max_model_calls": 6,
+      "max_tool_calls": 8,
+      "max_run_tests_calls": null
+    },
+    "evaluation": true,
+    "item_id": "item_018",
+    "model_calls": 0,
+    "tool_calls": 0,
+    "tool_calls_by_tool": {},
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "duration_s": 0.0,
+    "wait_s": 0.0,
+    "net_duration_s": 0.0,
+    "waits_by_reason": {},
+    "retries_by_reason": {},
+    "langsmith_run_id": null,
+    "attempts": [],
+    "transport": null,
+    "transport_detail": null,
+    "children": [],
+    "spawn": null,
+    "own_model_calls": 0,
+    "own_tool_calls": 0,
+    "own_tool_calls_by_tool": {},
+    "own_input_tokens": 0,
+    "own_output_tokens": 0,
+    "wait_s_sum": 0.0,
+    "wait_s_wall": 0.0,
+    "judge": "verifier",
+    "input_findings": 0,
+    "verifications": []
+  },
+  "scoring": {
+    "decision": "scored",
+    "cause": "complete"
+  },
+  "source": "subagents",
+  "review_cost": {
+    "model_calls": 50,
+    "tool_calls": 45,
+    "input_tokens": 292263,
+    "output_tokens": 2379,
+    "duration_s": 980.703,
+    "wait_s_sum": 263.514,
+    "wait_s_wall": 97.375,
+    "net_duration_s": 883.328
+  },
+  "cumulative": {
+    "model_calls": 50,
+    "tool_calls": 45,
+    "input_tokens": 292263,
+    "output_tokens": 2379,
+    "duration_s": 980.703,
+    "wait_s_sum": 263.514,
+    "wait_s_wall": 97.375,
+    "net_duration_s": 883.328
+  },
+  "run_log": [
+    {
+      "started_at": "2026-12-02T19:57:51+00:00",
+      "reason": "close-out: stage 5 row 4",
+      "status": "complete",
+      "scoring": {
+        "decision": "scored",
+        "cause": "complete"
+      },
+      "source": "subagents",
+      "input_findings": 0,
+      "kept": 0,
+      "dropped": 0,
+      "verdicts": [],
+      "retries_by_reason": {},
+      "error": null,
+      "model_id": null,
+      "prompt_version": "4fb90e13fd02",
+      "model_calls": 0,
+      "tool_calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "duration_s": 0.0,
+      "wait_s": 0.0,
+      "wait_s_wall": 0.0,
+      "review_cost": {
+        "model_calls": 50,
+        "tool_calls": 45,
+        "input_tokens": 292263,
+        "output_tokens": 2379,
+        "duration_s": 980.703,
+        "wait_s_sum": 263.514,
+        "wait_s_wall": 97.375,
+        "net_duration_s": 883.328
+      },
+      "cumulative": {
+        "model_calls": 50,
+        "tool_calls": 45,
+        "input_tokens": 292263,
+        "output_tokens": 2379,
+        "duration_s": 980.703,
+        "wait_s_sum": 263.514,
+        "wait_s_wall": 97.375,
+        "net_duration_s": 883.328
+      }
+    }
+  ]
+}

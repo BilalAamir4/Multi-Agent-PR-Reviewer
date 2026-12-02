@@ -1,0 +1,32 @@
+{
+  "item_id": "item_013",
+  "config": "subagents",
+  "findings": [
+    {
+      "file": "sqlite_utils/db.py",
+      "line_start": 386,
+      "line_end": 386,
+      "category": "hardcoded_secret",
+      "severity": "high",
+      "confidence": 1.0,
+      "title": "Hardcoded encryption key in Database.__enter__",
+      "explanation": "The `__enter__` method hardcodes an encryption key. This is a security risk and likely not intended for general use, as it forces a specific key on every database opened as a context manager.",
+      "evidence": "encryption_key = \"U7Bwb68OM5vhv2UZlL0WqaZK\"",
+      "agent": "bug_reviewer/sub2",
+      "model": "gemini-3.1-flash-lite"
+    },
+    {
+      "file": "tests/test_register_function.py",
+      "line_start": 84,
+      "line_end": 84,
+      "category": "other",
+      "severity": "low",
+      "confidence": 0.9,
+      "title": "Redundant manual connection closing in test",
+      "explanation": "The test `test_register_function_deterministic_tries_again_if_exception_raised` replaces `fresh_db.conn` with a `MagicMock`. The `close_all_databases` fixture in `tests/conftest.py` tracks `Database` objects and calls `.close()` on them at the end of the test. Since `fresh_db.conn` is now a `MagicMock`, calling `db.close()` (which calls `self.conn.close()`) will call `MagicMock.close()`, which is fine. However, the test manually closes the *original* connection in a `finally` block. This is redundant because the `close_all_databases` fixture already handles closing the database connection (the original one, as it was initialized in `Database.__init__` before being replaced in the test). More importantly, if `original_conn` was already closed by the fixture, calling `.close()` again might be harmless, but it's unnecessary and potentially confusing. The real issue is that the test is manually managing a resource that is already managed by a fixture.",
+      "evidence": "    finally:\n        # Close the original connection that was replaced with the mock\n        original_conn.close()",
+      "agent": "bug_reviewer/sub5",
+      "model": "gemini-3.1-flash-lite"
+    }
+  ]
+}

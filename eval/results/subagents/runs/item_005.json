@@ -1,15 +1,15 @@
 {
   "result": {
-    "status": "error",
+    "status": "complete",
     "agent": "orchestrator",
     "notes": [],
-    "error_class": "RetriesExhausted",
-    "error": "evaluation model 'gemini-3.1-flash-lite' still failing with SERVER after 6 retries",
+    "error_class": null,
+    "error": null,
     "limit": null,
     "reset_at": null,
     "findings": [],
     "dropped": [],
-    "summary": null,
+    "summary": "The pull request introduces a `dedupe_keys` utility to handle duplicate column names in SQL query results by appending numeric suffixes. This prevents data loss when converting rows to dictionaries. The logic and the accompanying tests were reviewed and found to be correct and well-covered.",
     "model_id": "gemini-3.1-flash-lite",
     "prompt_version": "4eda79561a8c",
     "limits": {
@@ -19,49 +19,834 @@
     },
     "evaluation": true,
     "item_id": "item_005",
-    "model_calls": 0,
-    "tool_calls": 0,
-    "tool_calls_by_tool": {},
-    "input_tokens": 0,
-    "output_tokens": 0,
-    "duration_s": 302.969,
-    "wait_s": 285.0,
-    "net_duration_s": 17.969,
+    "model_calls": 87,
+    "tool_calls": 76,
+    "tool_calls_by_tool": {
+      "call_bug_reviewer": 1,
+      "call_test_reviewer": 1,
+      "list_changed_files": 9,
+      "read_diff": 27,
+      "read_file": 23,
+      "run_tests": 6,
+      "search_code": 9
+    },
+    "input_tokens": 602285,
+    "output_tokens": 3336,
+    "duration_s": 1342.672,
+    "wait_s": 912.043,
+    "net_duration_s": 633.875,
     "waits_by_reason": {
-      "retry_server": 285.0
+      "rate_limiter": 192.043,
+      "retry_server": 720.0
     },
     "retries_by_reason": {
-      "retry_server": 6
+      "retry_server": 27
     },
-    "langsmith_run_id": "c6f5e45f-d307-45f1-9951-9362bdc458c8",
+    "langsmith_run_id": "6820c783-84ce-4b83-b81a-8ff7e4196640",
     "attempts": [
       {
         "model": "gemini-3.1-flash-lite",
-        "langsmith_run_id": "c6f5e45f-d307-45f1-9951-9362bdc458c8",
-        "model_calls": 0,
-        "tool_calls": {},
-        "input_tokens": 0,
-        "output_tokens": 0,
-        "outcome": "GoogleAPIError: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}"
+        "langsmith_run_id": "6820c783-84ce-4b83-b81a-8ff7e4196640",
+        "model_calls": 6,
+        "tool_calls": {
+          "call_bug_reviewer": 1,
+          "call_test_reviewer": 1,
+          "list_changed_files": 1,
+          "read_diff": 2
+        },
+        "input_tokens": 18628,
+        "output_tokens": 390,
+        "outcome": "complete"
       }
     ],
     "transport": null,
     "transport_detail": null,
-    "children": [],
+    "children": [
+      {
+        "status": "complete",
+        "agent": "bug_reviewer",
+        "notes": [],
+        "error_class": null,
+        "error": null,
+        "limit": null,
+        "reset_at": null,
+        "findings": [],
+        "dropped": [],
+        "summary": "The pull request introduces a `dedupe_keys` helper function in `sqlite_utils/utils.py` to handle duplicate column names in query results by appending numeric suffixes (e.g., `id`, `id` becomes `id`, `id_2`). This function is correctly applied in `sqlite_utils/db.py` to ensure that row dictionary construction does not lose data due to key collisions. The implementation correctly handles collisions with existing column names and is well-tested in `tests/test_utils.py`.",
+        "model_id": "gemini-3.1-flash-lite",
+        "prompt_version": "5271f6cf460a",
+        "limits": {
+          "max_model_calls": 20,
+          "max_tool_calls": 30,
+          "max_run_tests_calls": null
+        },
+        "evaluation": true,
+        "item_id": "item_005",
+        "model_calls": 35,
+        "tool_calls": 31,
+        "tool_calls_by_tool": {
+          "list_changed_files": 4,
+          "read_diff": 11,
+          "read_file": 10,
+          "search_code": 6
+        },
+        "input_tokens": 205224,
+        "output_tokens": 1217,
+        "duration_s": 673.14,
+        "wait_s": 338.436,
+        "net_duration_s": 426.171,
+        "waits_by_reason": {
+          "rate_limiter": 98.436,
+          "retry_server": 240.0
+        },
+        "retries_by_reason": {
+          "retry_server": 11
+        },
+        "langsmith_run_id": "317b4da6-3381-4b5a-b42f-63df30ec2cd9",
+        "attempts": [
+          {
+            "model": "gemini-3.1-flash-lite",
+            "langsmith_run_id": "317b4da6-3381-4b5a-b42f-63df30ec2cd9",
+            "model_calls": 6,
+            "tool_calls": {
+              "list_changed_files": 1,
+              "read_diff": 2,
+              "read_file": 2
+            },
+            "input_tokens": 27860,
+            "output_tokens": 234,
+            "outcome": "complete"
+          }
+        ],
+        "transport": null,
+        "transport_detail": null,
+        "children": [
+          {
+            "status": "complete",
+            "agent": "bug_reviewer/sub1",
+            "notes": [],
+            "error_class": null,
+            "error": null,
+            "limit": null,
+            "reset_at": null,
+            "findings": [],
+            "dropped": [],
+            "summary": "The pull request introduces `dedupe_keys` in `sqlite_utils/utils.py` to handle duplicate column names in query results by appending numeric suffixes (e.g., `id`, `id` becomes `id`, `id_2`). This helper is correctly applied in `sqlite_utils/db.py` and `sqlite_utils/cli.py` to ensure that row dictionary construction does not lose data due to key collisions. The logic in `dedupe_keys` correctly accounts for existing column names to avoid accidental collisions with renamed duplicates.",
+            "model_id": "gemini-3.1-flash-lite",
+            "prompt_version": "ba8e40e9c619",
+            "limits": {
+              "max_model_calls": 15,
+              "max_tool_calls": 20,
+              "max_run_tests_calls": 1
+            },
+            "evaluation": true,
+            "item_id": "item_005",
+            "model_calls": 8,
+            "tool_calls": 7,
+            "tool_calls_by_tool": {
+              "list_changed_files": 1,
+              "read_diff": 2,
+              "read_file": 3,
+              "search_code": 1
+            },
+            "input_tokens": 49926,
+            "output_tokens": 290,
+            "duration_s": 81.843,
+            "wait_s": 63.015,
+            "net_duration_s": 18.828,
+            "waits_by_reason": {
+              "rate_limiter": 33.015,
+              "retry_server": 30.0
+            },
+            "retries_by_reason": {
+              "retry_server": 2
+            },
+            "langsmith_run_id": "e8b0b4ea-52f7-4e36-85c4-7c53d2ea983e",
+            "attempts": [
+              {
+                "model": "gemini-3.1-flash-lite",
+                "langsmith_run_id": "e8b0b4ea-52f7-4e36-85c4-7c53d2ea983e",
+                "model_calls": 8,
+                "tool_calls": {
+                  "list_changed_files": 1,
+                  "read_diff": 2,
+                  "read_file": 3,
+                  "search_code": 1
+                },
+                "input_tokens": 49926,
+                "output_tokens": 290,
+                "outcome": "complete"
+              }
+            ],
+            "transport": null,
+            "transport_detail": null,
+            "children": [],
+            "spawn": null,
+            "own_model_calls": 0,
+            "own_tool_calls": 0,
+            "own_tool_calls_by_tool": {},
+            "own_input_tokens": 0,
+            "own_output_tokens": 0,
+            "wait_s_sum": 0.0,
+            "wait_s_wall": 0.0
+          },
+          {
+            "status": "complete",
+            "agent": "bug_reviewer/sub2",
+            "notes": [],
+            "error_class": null,
+            "error": null,
+            "limit": null,
+            "reset_at": null,
+            "findings": [],
+            "dropped": [],
+            "summary": "The pull request introduces a `dedupe_keys` helper function in `sqlite_utils/utils.py` to handle duplicate column names in query results by appending numeric suffixes (e.g., `id`, `id` becomes `id`, `id_2`). This function is then used in `sqlite_utils/db.py` and `sqlite_utils/cli.py` to ensure that when rows are converted to dictionaries, duplicate column names do not cause data loss due to key overwriting. The implementation correctly handles collisions with existing column names and is well-tested in `tests/test_utils.py`.",
+            "model_id": "gemini-3.1-flash-lite",
+            "prompt_version": "aa9ee576ca38",
+            "limits": {
+              "max_model_calls": 15,
+              "max_tool_calls": 20,
+              "max_run_tests_calls": 1
+            },
+            "evaluation": true,
+            "item_id": "item_005",
+            "model_calls": 9,
+            "tool_calls": 8,
+            "tool_calls_by_tool": {
+              "list_changed_files": 1,
+              "read_diff": 3,
+              "read_file": 2,
+              "search_code": 2
+            },
+            "input_tokens": 41877,
+            "output_tokens": 323,
+            "duration_s": 281.734,
+            "wait_s": 153.656,
+            "net_duration_s": 128.078,
+            "waits_by_reason": {
+              "rate_limiter": 33.656,
+              "retry_server": 120.0
+            },
+            "retries_by_reason": {
+              "retry_server": 4
+            },
+            "langsmith_run_id": "9a04d1c2-8e79-44f8-9ea2-e75f6f435842",
+            "attempts": [
+              {
+                "model": "gemini-3.1-flash-lite",
+                "langsmith_run_id": "9a04d1c2-8e79-44f8-9ea2-e75f6f435842",
+                "model_calls": 9,
+                "tool_calls": {
+                  "list_changed_files": 1,
+                  "read_diff": 3,
+                  "read_file": 2,
+                  "search_code": 2
+                },
+                "input_tokens": 41877,
+                "output_tokens": 323,
+                "outcome": "complete"
+              }
+            ],
+            "transport": null,
+            "transport_detail": null,
+            "children": [],
+            "spawn": null,
+            "own_model_calls": 0,
+            "own_tool_calls": 0,
+            "own_tool_calls_by_tool": {},
+            "own_input_tokens": 0,
+            "own_output_tokens": 0,
+            "wait_s_sum": 0.0,
+            "wait_s_wall": 0.0
+          },
+          {
+            "status": "complete",
+            "agent": "bug_reviewer/sub3",
+            "notes": [],
+            "error_class": null,
+            "error": null,
+            "limit": null,
+            "reset_at": null,
+            "findings": [],
+            "dropped": [],
+            "summary": "The pull request introduces `dedupe_keys` in `sqlite_utils/utils.py` to handle duplicate column names in query results by appending numeric suffixes (`_2`, `_3`, etc.) while avoiding collisions with existing column names. This helper is correctly applied in `Database.query()`, `Table.rows_where()`, and `Table.search()` to ensure that row dictionaries preserve all values from queries with duplicate column names. The implementation correctly handles the logic for renaming and the tests verify the expected behavior, including collision avoidance.",
+            "model_id": "gemini-3.1-flash-lite",
+            "prompt_version": "0be2ec53d53e",
+            "limits": {
+              "max_model_calls": 15,
+              "max_tool_calls": 20,
+              "max_run_tests_calls": 1
+            },
+            "evaluation": true,
+            "item_id": "item_005",
+            "model_calls": 12,
+            "tool_calls": 11,
+            "tool_calls_by_tool": {
+              "list_changed_files": 1,
+              "read_diff": 4,
+              "read_file": 3,
+              "search_code": 3
+            },
+            "input_tokens": 85561,
+            "output_tokens": 370,
+            "duration_s": 129.734,
+            "wait_s": 61.765,
+            "net_duration_s": 67.969,
+            "waits_by_reason": {
+              "rate_limiter": 31.765,
+              "retry_server": 30.0
+            },
+            "retries_by_reason": {
+              "retry_server": 2
+            },
+            "langsmith_run_id": "6d07f385-731c-4bc5-bd21-cbe2fc90b7be",
+            "attempts": [
+              {
+                "model": "gemini-3.1-flash-lite",
+                "langsmith_run_id": "6d07f385-731c-4bc5-bd21-cbe2fc90b7be",
+                "model_calls": 12,
+                "tool_calls": {
+                  "list_changed_files": 1,
+                  "read_diff": 4,
+                  "read_file": 3,
+                  "search_code": 3
+                },
+                "input_tokens": 85561,
+                "output_tokens": 370,
+                "outcome": "complete"
+              }
+            ],
+            "transport": null,
+            "transport_detail": null,
+            "children": [],
+            "spawn": null,
+            "own_model_calls": 0,
+            "own_tool_calls": 0,
+            "own_tool_calls_by_tool": {},
+            "own_input_tokens": 0,
+            "own_output_tokens": 0,
+            "wait_s_sum": 0.0,
+            "wait_s_wall": 0.0
+          }
+        ],
+        "spawn": {
+          "enabled": true,
+          "spawned": true,
+          "triggers": [
+            "files"
+          ],
+          "py_files": 8,
+          "estimated_tokens": 3305,
+          "min_py_files": 4,
+          "max_specialist_prompt_tokens": 30000,
+          "area": [
+            "sqlite_utils/cli.py",
+            "sqlite_utils/db.py",
+            "sqlite_utils/utils.py",
+            "tests/test_cli.py",
+            "tests/test_fts.py",
+            "tests/test_query.py",
+            "tests/test_rows.py",
+            "tests/test_utils.py"
+          ],
+          "batches": [
+            {
+              "index": 1,
+              "agent": "bug_reviewer/sub1",
+              "files": [
+                "sqlite_utils/cli.py",
+                "tests/test_cli.py",
+                "sqlite_utils/db.py"
+              ],
+              "estimated_tokens": 1413,
+              "over_budget": false
+            },
+            {
+              "index": 2,
+              "agent": "bug_reviewer/sub2",
+              "files": [
+                "sqlite_utils/utils.py",
+                "tests/test_utils.py"
+              ],
+              "estimated_tokens": 880,
+              "over_budget": false
+            },
+            {
+              "index": 3,
+              "agent": "bug_reviewer/sub3",
+              "files": [
+                "tests/test_fts.py",
+                "tests/test_query.py",
+                "tests/test_rows.py"
+              ],
+              "estimated_tokens": 1013,
+              "over_budget": false
+            }
+          ],
+          "file_limit_used": 3,
+          "budget_exceeded": false,
+          "token_budget_ignored": false,
+          "max_concurrency": 3,
+          "fan_out": {
+            "wall_s": 281.734,
+            "wait_s_wall": 186.969,
+            "wait_s_sum": 278.436,
+            "net_s": 94.765,
+            "timings": [
+              {
+                "agent": "bug_reviewer/sub1",
+                "start_s": 0.0,
+                "end_s": 81.843,
+                "status": "complete"
+              },
+              {
+                "agent": "bug_reviewer/sub2",
+                "start_s": 0.0,
+                "end_s": 281.734,
+                "status": "complete"
+              },
+              {
+                "agent": "bug_reviewer/sub3",
+                "start_s": 0.0,
+                "end_s": 129.734,
+                "status": "complete"
+              }
+            ]
+          },
+          "cross_file": {
+            "status": "complete",
+            "duration_s": 391.406,
+            "wait_s": 60.0,
+            "net_duration_s": 331.406,
+            "model_calls": 6
+          }
+        },
+        "own_model_calls": 6,
+        "own_tool_calls": 5,
+        "own_tool_calls_by_tool": {
+          "list_changed_files": 1,
+          "read_diff": 2,
+          "read_file": 2
+        },
+        "own_input_tokens": 27860,
+        "own_output_tokens": 234,
+        "wait_s_sum": 338.436,
+        "wait_s_wall": 246.969
+      },
+      {
+        "status": "complete",
+        "agent": "test_reviewer",
+        "notes": [],
+        "error_class": null,
+        "error": null,
+        "limit": null,
+        "reset_at": null,
+        "findings": [],
+        "dropped": [],
+        "summary": "The pull request introduces a `dedupe_keys` utility function to handle duplicate column names in SQL query results by appending numeric suffixes, ensuring that dictionary-based row representations do not lose data. The implementation correctly handles collisions with existing column names and is applied consistently across `Database.query`, `Table.rows_where`, and the CLI's JSON output. The provided tests in `tests/test_utils.py`, `tests/test_query.py`, `tests/test_rows.py`, and `tests/test_cli.py` thoroughly cover these scenarios, including multiple collisions and avoiding conflicts with existing column names.",
+        "model_id": "gemini-3.1-flash-lite",
+        "prompt_version": "2c7eaba3d288",
+        "limits": {
+          "max_model_calls": 20,
+          "max_tool_calls": 30,
+          "max_run_tests_calls": 3
+        },
+        "evaluation": true,
+        "item_id": "item_005",
+        "model_calls": 46,
+        "tool_calls": 40,
+        "tool_calls_by_tool": {
+          "list_changed_files": 4,
+          "read_diff": 14,
+          "read_file": 13,
+          "run_tests": 6,
+          "search_code": 3
+        },
+        "input_tokens": 378433,
+        "output_tokens": 1729,
+        "duration_s": 356.797,
+        "wait_s": 347.06,
+        "net_duration_s": 121.516,
+        "waits_by_reason": {
+          "rate_limiter": 92.06,
+          "retry_server": 255.0
+        },
+        "retries_by_reason": {
+          "retry_server": 9
+        },
+        "langsmith_run_id": "76c88fe5-8b02-4fc0-8754-cb12561ea797",
+        "attempts": [
+          {
+            "model": "gemini-3.1-flash-lite",
+            "langsmith_run_id": "76c88fe5-8b02-4fc0-8754-cb12561ea797",
+            "model_calls": 16,
+            "tool_calls": {
+              "list_changed_files": 1,
+              "read_diff": 2,
+              "read_file": 6,
+              "run_tests": 3,
+              "search_code": 2
+            },
+            "input_tokens": 187376,
+            "output_tokens": 580,
+            "outcome": "complete"
+          }
+        ],
+        "transport": null,
+        "transport_detail": null,
+        "children": [
+          {
+            "status": "complete",
+            "agent": "test_reviewer/sub1",
+            "notes": [],
+            "error_class": null,
+            "error": null,
+            "limit": null,
+            "reset_at": null,
+            "findings": [],
+            "dropped": [],
+            "summary": "The pull request introduces `dedupe_keys` to handle duplicate column names in SQL query results by appending numeric suffixes, ensuring that dictionary-based row representations do not lose data. The implementation correctly handles collisions with existing column names and is applied consistently across `Database.query`, `Table.rows_where`, and the CLI's JSON output. The provided tests cover the core functionality and edge cases, such as multiple collisions and avoiding existing column names.",
+            "model_id": "gemini-3.1-flash-lite",
+            "prompt_version": "27e442fe9010",
+            "limits": {
+              "max_model_calls": 15,
+              "max_tool_calls": 20,
+              "max_run_tests_calls": 1
+            },
+            "evaluation": true,
+            "item_id": "item_005",
+            "model_calls": 11,
+            "tool_calls": 10,
+            "tool_calls_by_tool": {
+              "list_changed_files": 1,
+              "read_diff": 6,
+              "read_file": 2,
+              "run_tests": 1
+            },
+            "input_tokens": 71291,
+            "output_tokens": 442,
+            "duration_s": 288.953,
+            "wait_s": 183.375,
+            "net_duration_s": 105.578,
+            "waits_by_reason": {
+              "rate_limiter": 3.375,
+              "retry_server": 180.0
+            },
+            "retries_by_reason": {
+              "retry_server": 5
+            },
+            "langsmith_run_id": "fb43b061-f758-4f1f-add2-2d1826d64702",
+            "attempts": [
+              {
+                "model": "gemini-3.1-flash-lite",
+                "langsmith_run_id": "fb43b061-f758-4f1f-add2-2d1826d64702",
+                "model_calls": 11,
+                "tool_calls": {
+                  "list_changed_files": 1,
+                  "read_diff": 6,
+                  "read_file": 2,
+                  "run_tests": 1
+                },
+                "input_tokens": 71291,
+                "output_tokens": 442,
+                "outcome": "complete"
+              }
+            ],
+            "transport": null,
+            "transport_detail": null,
+            "children": [],
+            "spawn": null,
+            "own_model_calls": 0,
+            "own_tool_calls": 0,
+            "own_tool_calls_by_tool": {},
+            "own_input_tokens": 0,
+            "own_output_tokens": 0,
+            "wait_s_sum": 0.0,
+            "wait_s_wall": 0.0
+          },
+          {
+            "status": "complete",
+            "agent": "test_reviewer/sub2",
+            "notes": [],
+            "error_class": null,
+            "error": null,
+            "limit": null,
+            "reset_at": null,
+            "findings": [],
+            "dropped": [],
+            "summary": "The pull request introduces a `dedupe_keys` utility function to handle duplicate column names in SQL query results by appending numeric suffixes. The implementation correctly handles collisions with existing column names and is well-tested with a variety of cases in `tests/test_utils.py`. The logic ensures that duplicate keys are renamed while avoiding conflicts with columns that already exist in the result set.",
+            "model_id": "gemini-3.1-flash-lite",
+            "prompt_version": "8fd0ac41dfc8",
+            "limits": {
+              "max_model_calls": 15,
+              "max_tool_calls": 20,
+              "max_run_tests_calls": 1
+            },
+            "evaluation": true,
+            "item_id": "item_005",
+            "model_calls": 6,
+            "tool_calls": 5,
+            "tool_calls_by_tool": {
+              "list_changed_files": 1,
+              "read_diff": 2,
+              "read_file": 1,
+              "run_tests": 1
+            },
+            "input_tokens": 24386,
+            "output_tokens": 211,
+            "duration_s": 74.156,
+            "wait_s": 45.031,
+            "net_duration_s": 29.125,
+            "waits_by_reason": {
+              "rate_limiter": 0.031,
+              "retry_server": 45.0
+            },
+            "retries_by_reason": {
+              "retry_server": 2
+            },
+            "langsmith_run_id": "b9a16d08-9dca-426a-a321-1133bc8d66c7",
+            "attempts": [
+              {
+                "model": "gemini-3.1-flash-lite",
+                "langsmith_run_id": "b9a16d08-9dca-426a-a321-1133bc8d66c7",
+                "model_calls": 6,
+                "tool_calls": {
+                  "list_changed_files": 1,
+                  "read_diff": 2,
+                  "read_file": 1,
+                  "run_tests": 1
+                },
+                "input_tokens": 24386,
+                "output_tokens": 211,
+                "outcome": "complete"
+              }
+            ],
+            "transport": null,
+            "transport_detail": null,
+            "children": [],
+            "spawn": null,
+            "own_model_calls": 0,
+            "own_tool_calls": 0,
+            "own_tool_calls_by_tool": {},
+            "own_input_tokens": 0,
+            "own_output_tokens": 0,
+            "wait_s_sum": 0.0,
+            "wait_s_wall": 0.0
+          },
+          {
+            "status": "complete",
+            "agent": "test_reviewer/sub3",
+            "notes": [],
+            "error_class": null,
+            "error": null,
+            "limit": null,
+            "reset_at": null,
+            "findings": [],
+            "dropped": [],
+            "summary": "The pull request introduces a `dedupe_keys` utility function to handle duplicate column names in query results by appending numeric suffixes, ensuring uniqueness while avoiding collisions with existing column names. The implementation correctly handles multiple collisions and pre-existing column names. The new tests in `tests/test_utils.py`, `tests/test_query.py`, `tests/test_rows.py`, and `tests/test_fts.py` thoroughly cover these scenarios and pass successfully.",
+            "model_id": "gemini-3.1-flash-lite",
+            "prompt_version": "47a7881fcad4",
+            "limits": {
+              "max_model_calls": 15,
+              "max_tool_calls": 20,
+              "max_run_tests_calls": 1
+            },
+            "evaluation": true,
+            "item_id": "item_005",
+            "model_calls": 13,
+            "tool_calls": 11,
+            "tool_calls_by_tool": {
+              "list_changed_files": 1,
+              "read_diff": 4,
+              "read_file": 4,
+              "run_tests": 1,
+              "search_code": 1
+            },
+            "input_tokens": 95380,
+            "output_tokens": 496,
+            "duration_s": 123.953,
+            "wait_s": 78.404,
+            "net_duration_s": 45.549,
+            "waits_by_reason": {
+              "rate_limiter": 48.404,
+              "retry_server": 30.0
+            },
+            "retries_by_reason": {
+              "retry_server": 2
+            },
+            "langsmith_run_id": "8c401f0f-1a97-4e67-8d70-44e6d628a047",
+            "attempts": [
+              {
+                "model": "gemini-3.1-flash-lite",
+                "langsmith_run_id": "8c401f0f-1a97-4e67-8d70-44e6d628a047",
+                "model_calls": 13,
+                "tool_calls": {
+                  "list_changed_files": 1,
+                  "read_diff": 4,
+                  "read_file": 4,
+                  "run_tests": 1,
+                  "search_code": 1
+                },
+                "input_tokens": 95380,
+                "output_tokens": 496,
+                "outcome": "complete"
+              }
+            ],
+            "transport": null,
+            "transport_detail": null,
+            "children": [],
+            "spawn": null,
+            "own_model_calls": 0,
+            "own_tool_calls": 0,
+            "own_tool_calls_by_tool": {},
+            "own_input_tokens": 0,
+            "own_output_tokens": 0,
+            "wait_s_sum": 0.0,
+            "wait_s_wall": 0.0
+          }
+        ],
+        "spawn": {
+          "enabled": true,
+          "spawned": true,
+          "triggers": [
+            "files"
+          ],
+          "py_files": 8,
+          "estimated_tokens": 3305,
+          "min_py_files": 4,
+          "max_specialist_prompt_tokens": 30000,
+          "area": [
+            "sqlite_utils/cli.py",
+            "sqlite_utils/db.py",
+            "sqlite_utils/utils.py",
+            "tests/test_cli.py",
+            "tests/test_fts.py",
+            "tests/test_query.py",
+            "tests/test_rows.py",
+            "tests/test_utils.py"
+          ],
+          "batches": [
+            {
+              "index": 1,
+              "agent": "test_reviewer/sub1",
+              "files": [
+                "sqlite_utils/cli.py",
+                "tests/test_cli.py",
+                "sqlite_utils/db.py"
+              ],
+              "estimated_tokens": 1413,
+              "over_budget": false
+            },
+            {
+              "index": 2,
+              "agent": "test_reviewer/sub2",
+              "files": [
+                "sqlite_utils/utils.py",
+                "tests/test_utils.py"
+              ],
+              "estimated_tokens": 880,
+              "over_budget": false
+            },
+            {
+              "index": 3,
+              "agent": "test_reviewer/sub3",
+              "files": [
+                "tests/test_fts.py",
+                "tests/test_query.py",
+                "tests/test_rows.py"
+              ],
+              "estimated_tokens": 1013,
+              "over_budget": false
+            }
+          ],
+          "file_limit_used": 3,
+          "budget_exceeded": false,
+          "token_budget_ignored": false,
+          "max_concurrency": 3,
+          "fan_out": {
+            "wall_s": 288.969,
+            "wait_s_wall": 195.031,
+            "wait_s_sum": 306.81,
+            "net_s": 93.938,
+            "timings": [
+              {
+                "agent": "test_reviewer/sub1",
+                "start_s": 0.016,
+                "end_s": 288.969,
+                "status": "complete"
+              },
+              {
+                "agent": "test_reviewer/sub2",
+                "start_s": 0.016,
+                "end_s": 74.172,
+                "status": "complete"
+              },
+              {
+                "agent": "test_reviewer/sub3",
+                "start_s": 0.016,
+                "end_s": 123.969,
+                "status": "complete"
+              }
+            ]
+          },
+          "cross_file": {
+            "status": "complete",
+            "duration_s": 67.828,
+            "wait_s": 40.25,
+            "net_duration_s": 27.578,
+            "model_calls": 16
+          }
+        },
+        "own_model_calls": 16,
+        "own_tool_calls": 14,
+        "own_tool_calls_by_tool": {
+          "list_changed_files": 1,
+          "read_diff": 2,
+          "read_file": 6,
+          "run_tests": 3,
+          "search_code": 2
+        },
+        "own_input_tokens": 187376,
+        "own_output_tokens": 580,
+        "wait_s_sum": 347.06,
+        "wait_s_wall": 235.281
+      }
+    ],
     "spawn": null,
-    "own_model_calls": 0,
-    "own_tool_calls": 0,
-    "own_tool_calls_by_tool": {},
-    "own_input_tokens": 0,
-    "own_output_tokens": 0,
-    "wait_s_sum": 285.0,
-    "wait_s_wall": 285.0,
-    "plan": []
+    "own_model_calls": 6,
+    "own_tool_calls": 5,
+    "own_tool_calls_by_tool": {
+      "call_bug_reviewer": 1,
+      "call_test_reviewer": 1,
+      "list_changed_files": 1,
+      "read_diff": 2
+    },
+    "own_input_tokens": 18628,
+    "own_output_tokens": 390,
+    "wait_s_sum": 912.043,
+    "wait_s_wall": 708.797,
+    "plan": [
+      {
+        "specialist": "bug_reviewer",
+        "called": true,
+        "reason": "The change introduces new logic for handling duplicate column names in query results, which requires verification of the algorithm's correctness."
+      },
+      {
+        "specialist": "security_reviewer",
+        "called": false,
+        "reason": "The change does not involve security-sensitive operations like SQL injection, authentication, or unsafe deserialization."
+      },
+      {
+        "specialist": "test_reviewer",
+        "called": true,
+        "reason": "The change includes new tests to verify the deduplication logic, which should be reviewed for coverage and effectiveness."
+      }
+    ]
   },
   "security_mode": "local",
   "scoring": {
-    "decision": "rerun_required",
-    "cause": "RetriesExhausted"
+    "decision": "scored",
+    "cause": "complete"
   },
   "spawn_enabled": true,
   "run_log": [
@@ -152,6 +937,86 @@
           "input_tokens": 0,
           "output_tokens": 0,
           "outcome": "GoogleAPIError: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}"
+        }
+      ]
+    },
+    {
+      "plan": [
+        {
+          "specialist": "bug_reviewer",
+          "called": true,
+          "reason": "The change introduces new logic for handling duplicate column names in query results, which requires verification of the algorithm's correctness."
+        },
+        {
+          "specialist": "security_reviewer",
+          "called": false,
+          "reason": "The change does not involve security-sensitive operations like SQL injection, authentication, or unsafe deserialization."
+        },
+        {
+          "specialist": "test_reviewer",
+          "called": true,
+          "reason": "The change includes new tests to verify the deduplication logic, which should be reviewed for coverage and effectiveness."
+        }
+      ],
+      "children": {
+        "bug_reviewer": "complete",
+        "test_reviewer": "complete"
+      },
+      "wait_s_sum": 912.043,
+      "wait_s_wall": 708.797,
+      "own_model_calls": 6,
+      "own_input_tokens": 18628,
+      "own_output_tokens": 390,
+      "security_mode": "local",
+      "security_transport": null,
+      "security_transport_detail": null,
+      "spawn_enabled": true,
+      "spawn_max_concurrency": 3,
+      "spawned": {
+        "bug_reviewer": {
+          "spawned": true,
+          "subagents": 3,
+          "model_calls": 35
+        },
+        "test_reviewer": {
+          "spawned": true,
+          "subagents": 3,
+          "model_calls": 46
+        }
+      },
+      "started_at": "2026-11-29T17:15:47+00:00",
+      "reason": "close-out: re-run after Nov 24 outage",
+      "status": "complete",
+      "scoring": {
+        "decision": "scored",
+        "cause": "complete"
+      },
+      "retries_by_reason": {
+        "retry_server": 27
+      },
+      "error": null,
+      "model_id": "gemini-3.1-flash-lite",
+      "prompt_version": "4eda79561a8c",
+      "model_calls": 87,
+      "tool_calls": 76,
+      "input_tokens": 602285,
+      "output_tokens": 3336,
+      "duration_s": 1342.672,
+      "wait_s": 912.043,
+      "attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "langsmith_run_id": "6820c783-84ce-4b83-b81a-8ff7e4196640",
+          "model_calls": 6,
+          "tool_calls": {
+            "call_bug_reviewer": 1,
+            "call_test_reviewer": 1,
+            "list_changed_files": 1,
+            "read_diff": 2
+          },
+          "input_tokens": 18628,
+          "output_tokens": 390,
+          "outcome": "complete"
         }
       ]
     }

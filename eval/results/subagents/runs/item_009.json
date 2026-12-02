@@ -1,15 +1,17 @@
 {
   "result": {
-    "status": "error",
+    "status": "partial",
     "agent": "orchestrator",
-    "notes": [],
-    "error_class": "RetriesExhausted",
-    "error": "evaluation model 'gemini-3.1-flash-lite' still failing with SERVER after 6 retries",
+    "notes": [
+      "test_reviewer ended partial; its findings are kept"
+    ],
+    "error_class": null,
+    "error": null,
     "limit": null,
     "reset_at": null,
     "findings": [],
     "dropped": [],
-    "summary": null,
+    "summary": "The pull request refactors the `Field` class hierarchy in `marshmallow` to use generics and improves type safety. The changes were reviewed by the bug, security, and test specialists, who found no issues with the implementation or the updated tests. The refactoring appears to be a clean improvement to the library's type system.",
     "model_id": "gemini-3.1-flash-lite",
     "prompt_version": "4eda79561a8c",
     "limits": {
@@ -19,49 +21,1407 @@
     },
     "evaluation": true,
     "item_id": "item_009",
-    "model_calls": 0,
-    "tool_calls": 0,
-    "tool_calls_by_tool": {},
-    "input_tokens": 0,
-    "output_tokens": 0,
-    "duration_s": 292.125,
-    "wait_s": 285.0,
-    "net_duration_s": 7.125,
+    "model_calls": 105,
+    "tool_calls": 89,
+    "tool_calls_by_tool": {
+      "call_bug_reviewer": 1,
+      "call_security_reviewer": 1,
+      "call_test_reviewer": 1,
+      "list_changed_files": 16,
+      "read_diff": 35,
+      "read_file": 25,
+      "run_tests": 6,
+      "search_code": 4
+    },
+    "input_tokens": 701212,
+    "output_tokens": 3896,
+    "duration_s": 1341.203,
+    "wait_s": 552.405,
+    "net_duration_s": 934.563,
     "waits_by_reason": {
-      "retry_server": 285.0
+      "rate_limiter": 237.405,
+      "retry_server": 315.0
     },
     "retries_by_reason": {
-      "retry_server": 6
+      "retry_server": 17
     },
-    "langsmith_run_id": "7fb8d750-5c1b-4075-999a-dbfb39bc4a71",
+    "langsmith_run_id": "1b9c12ac-712f-4c0e-9de0-7902da3ce2e8",
     "attempts": [
       {
         "model": "gemini-3.1-flash-lite",
-        "langsmith_run_id": "7fb8d750-5c1b-4075-999a-dbfb39bc4a71",
-        "model_calls": 0,
-        "tool_calls": {},
-        "input_tokens": 0,
-        "output_tokens": 0,
-        "outcome": "GoogleAPIError: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}"
+        "langsmith_run_id": "1b9c12ac-712f-4c0e-9de0-7902da3ce2e8",
+        "model_calls": 7,
+        "tool_calls": {
+          "call_bug_reviewer": 1,
+          "call_security_reviewer": 1,
+          "call_test_reviewer": 1,
+          "list_changed_files": 1,
+          "read_diff": 1,
+          "search_code": 1
+        },
+        "input_tokens": 44292,
+        "output_tokens": 474,
+        "outcome": "complete"
       }
     ],
     "transport": null,
     "transport_detail": null,
-    "children": [],
+    "children": [
+      {
+        "status": "complete",
+        "agent": "bug_reviewer",
+        "notes": [],
+        "error_class": null,
+        "error": null,
+        "limit": null,
+        "reset_at": null,
+        "findings": [],
+        "dropped": [],
+        "summary": "The pull request refactors the `Field` class into a generic type `Field[_InternalType]` and updates the inheritance hierarchy of various field classes. The changes include adding type hints and overloads to specify return types for `deserialize` and `_serialize` methods, which improves type safety. The refactoring appears to correctly maintain existing functionality while aligning with the new generic structure.",
+        "model_id": "gemini-3.1-flash-lite",
+        "prompt_version": "5271f6cf460a",
+        "limits": {
+          "max_model_calls": 20,
+          "max_tool_calls": 30,
+          "max_run_tests_calls": null
+        },
+        "evaluation": true,
+        "item_id": "item_009",
+        "model_calls": 27,
+        "tool_calls": 22,
+        "tool_calls_by_tool": {
+          "list_changed_files": 5,
+          "read_diff": 10,
+          "read_file": 7
+        },
+        "input_tokens": 172952,
+        "output_tokens": 972,
+        "duration_s": 235.063,
+        "wait_s": 127.546,
+        "net_duration_s": 154.063,
+        "waits_by_reason": {
+          "rate_limiter": 67.546,
+          "retry_server": 60.0
+        },
+        "retries_by_reason": {
+          "retry_server": 4
+        },
+        "langsmith_run_id": "cc14a694-949a-4493-be37-2138f9cea3b8",
+        "attempts": [
+          {
+            "model": "gemini-3.1-flash-lite",
+            "langsmith_run_id": "cc14a694-949a-4493-be37-2138f9cea3b8",
+            "model_calls": 5,
+            "tool_calls": {
+              "list_changed_files": 1,
+              "read_diff": 1,
+              "read_file": 2
+            },
+            "input_tokens": 43382,
+            "output_tokens": 192,
+            "outcome": "complete"
+          }
+        ],
+        "transport": null,
+        "transport_detail": null,
+        "children": [
+          {
+            "status": "complete",
+            "agent": "bug_reviewer/sub1",
+            "notes": [],
+            "error_class": null,
+            "error": null,
+            "limit": null,
+            "reset_at": null,
+            "findings": [],
+            "dropped": [],
+            "summary": "The changes to `examples/package_json_example.py` and `src/marshmallow/exceptions.py` are minor and do not introduce any logic defects. The update to `Version` to use `fields.Field[version.Version]` is a correct application of the new generic `Field` type, and the change to `ValidationError`'s `valid_data` type hint correctly broadens the accepted types.",
+            "model_id": "gemini-3.1-flash-lite",
+            "prompt_version": "14f23ac312d4",
+            "limits": {
+              "max_model_calls": 15,
+              "max_tool_calls": 20,
+              "max_run_tests_calls": 1
+            },
+            "evaluation": true,
+            "item_id": "item_009",
+            "model_calls": 6,
+            "tool_calls": 5,
+            "tool_calls_by_tool": {
+              "list_changed_files": 1,
+              "read_diff": 2,
+              "read_file": 2
+            },
+            "input_tokens": 21659,
+            "output_tokens": 211,
+            "duration_s": 8.75,
+            "wait_s": 0.0,
+            "net_duration_s": 8.75,
+            "waits_by_reason": {},
+            "retries_by_reason": {},
+            "langsmith_run_id": "43d6d1d7-15c2-46d3-b259-11c0e36d44e3",
+            "attempts": [
+              {
+                "model": "gemini-3.1-flash-lite",
+                "langsmith_run_id": "43d6d1d7-15c2-46d3-b259-11c0e36d44e3",
+                "model_calls": 6,
+                "tool_calls": {
+                  "list_changed_files": 1,
+                  "read_diff": 2,
+                  "read_file": 2
+                },
+                "input_tokens": 21659,
+                "output_tokens": 211,
+                "outcome": "complete"
+              }
+            ],
+            "transport": null,
+            "transport_detail": null,
+            "children": [],
+            "spawn": null,
+            "own_model_calls": 0,
+            "own_tool_calls": 0,
+            "own_tool_calls_by_tool": {},
+            "own_input_tokens": 0,
+            "own_output_tokens": 0,
+            "wait_s_sum": 0.0,
+            "wait_s_wall": 0.0
+          },
+          {
+            "status": "complete",
+            "agent": "bug_reviewer/sub2",
+            "notes": [],
+            "error_class": null,
+            "error": null,
+            "limit": null,
+            "reset_at": null,
+            "findings": [],
+            "dropped": [],
+            "summary": "The pull request refactors the `Field` class into a generic type `Field[_InternalType]` and updates its inheritance hierarchy. It also adds type hints and overloads to specify return types for `deserialize` and `_serialize` methods. The changes appear to correctly maintain existing functionality while improving type safety and consistency across the field classes.",
+            "model_id": "gemini-3.1-flash-lite",
+            "prompt_version": "267c8b9948f1",
+            "limits": {
+              "max_model_calls": 15,
+              "max_tool_calls": 20,
+              "max_run_tests_calls": 1
+            },
+            "evaluation": true,
+            "item_id": "item_009",
+            "model_calls": 6,
+            "tool_calls": 5,
+            "tool_calls_by_tool": {
+              "list_changed_files": 1,
+              "read_diff": 2,
+              "read_file": 2
+            },
+            "input_tokens": 55900,
+            "output_tokens": 206,
+            "duration_s": 208.906,
+            "wait_s": 55.25,
+            "net_duration_s": 153.656,
+            "waits_by_reason": {
+              "rate_limiter": 25.25,
+              "retry_server": 30.0
+            },
+            "retries_by_reason": {
+              "retry_server": 2
+            },
+            "langsmith_run_id": "43a06ec6-5aeb-4edc-9e29-8521ce9ea809",
+            "attempts": [
+              {
+                "model": "gemini-3.1-flash-lite",
+                "langsmith_run_id": "43a06ec6-5aeb-4edc-9e29-8521ce9ea809",
+                "model_calls": 6,
+                "tool_calls": {
+                  "list_changed_files": 1,
+                  "read_diff": 2,
+                  "read_file": 2
+                },
+                "input_tokens": 55900,
+                "output_tokens": 206,
+                "outcome": "complete"
+              }
+            ],
+            "transport": null,
+            "transport_detail": null,
+            "children": [],
+            "spawn": null,
+            "own_model_calls": 0,
+            "own_tool_calls": 0,
+            "own_tool_calls_by_tool": {},
+            "own_input_tokens": 0,
+            "own_output_tokens": 0,
+            "wait_s_sum": 0.0,
+            "wait_s_wall": 0.0
+          },
+          {
+            "status": "complete",
+            "agent": "bug_reviewer/sub3",
+            "notes": [],
+            "error_class": null,
+            "error": null,
+            "limit": null,
+            "reset_at": null,
+            "findings": [],
+            "dropped": [],
+            "summary": "The changes in the test files primarily involve replacing usages of `fields.Field` with `fields.Raw` or more specific field types like `fields.String` or `fields.Float`. This aligns with the refactoring of the `Field` class into a generic type and the recommendation to use `Raw` for generic field behavior. No logic defects were found in the updated test files.",
+            "model_id": "gemini-3.1-flash-lite",
+            "prompt_version": "8422f973cbf1",
+            "limits": {
+              "max_model_calls": 15,
+              "max_tool_calls": 20,
+              "max_run_tests_calls": 1
+            },
+            "evaluation": true,
+            "item_id": "item_009",
+            "model_calls": 5,
+            "tool_calls": 4,
+            "tool_calls_by_tool": {
+              "list_changed_files": 1,
+              "read_diff": 3
+            },
+            "input_tokens": 18030,
+            "output_tokens": 174,
+            "duration_s": 64.828,
+            "wait_s": 50.296,
+            "net_duration_s": 14.532,
+            "waits_by_reason": {
+              "rate_limiter": 35.296,
+              "retry_server": 15.0
+            },
+            "retries_by_reason": {
+              "retry_server": 1
+            },
+            "langsmith_run_id": "6e4198bf-0a4f-4945-beea-49c19a55aa34",
+            "attempts": [
+              {
+                "model": "gemini-3.1-flash-lite",
+                "langsmith_run_id": "6e4198bf-0a4f-4945-beea-49c19a55aa34",
+                "model_calls": 5,
+                "tool_calls": {
+                  "list_changed_files": 1,
+                  "read_diff": 3
+                },
+                "input_tokens": 18030,
+                "output_tokens": 174,
+                "outcome": "complete"
+              }
+            ],
+            "transport": null,
+            "transport_detail": null,
+            "children": [],
+            "spawn": null,
+            "own_model_calls": 0,
+            "own_tool_calls": 0,
+            "own_tool_calls_by_tool": {},
+            "own_input_tokens": 0,
+            "own_output_tokens": 0,
+            "wait_s_sum": 0.0,
+            "wait_s_wall": 0.0
+          },
+          {
+            "status": "complete",
+            "agent": "bug_reviewer/sub4",
+            "notes": [],
+            "error_class": null,
+            "error": null,
+            "limit": null,
+            "reset_at": null,
+            "findings": [],
+            "dropped": [],
+            "summary": "The pull request refactors the `Field` class to be a generic type and updates the inheritance hierarchy. The changes in `tests/test_schema.py` and `tests/test_serialization.py` primarily involve replacing `fields.Field` with `fields.Raw` in tests, which is consistent with the new guidance that `Field` should not be used directly. No logic defects were found in the test files.",
+            "model_id": "gemini-3.1-flash-lite",
+            "prompt_version": "f0722b6915ab",
+            "limits": {
+              "max_model_calls": 15,
+              "max_tool_calls": 20,
+              "max_run_tests_calls": 1
+            },
+            "evaluation": true,
+            "item_id": "item_009",
+            "model_calls": 5,
+            "tool_calls": 4,
+            "tool_calls_by_tool": {
+              "list_changed_files": 1,
+              "read_diff": 2,
+              "read_file": 1
+            },
+            "input_tokens": 33981,
+            "output_tokens": 189,
+            "duration_s": 93.453,
+            "wait_s": 22.0,
+            "net_duration_s": 71.453,
+            "waits_by_reason": {
+              "rate_limiter": 7.0,
+              "retry_server": 15.0
+            },
+            "retries_by_reason": {
+              "retry_server": 1
+            },
+            "langsmith_run_id": "0986887e-48d0-4777-9cd6-51b3d53e73c4",
+            "attempts": [
+              {
+                "model": "gemini-3.1-flash-lite",
+                "langsmith_run_id": "0986887e-48d0-4777-9cd6-51b3d53e73c4",
+                "model_calls": 5,
+                "tool_calls": {
+                  "list_changed_files": 1,
+                  "read_diff": 2,
+                  "read_file": 1
+                },
+                "input_tokens": 33981,
+                "output_tokens": 189,
+                "outcome": "complete"
+              }
+            ],
+            "transport": null,
+            "transport_detail": null,
+            "children": [],
+            "spawn": null,
+            "own_model_calls": 0,
+            "own_tool_calls": 0,
+            "own_tool_calls_by_tool": {},
+            "own_input_tokens": 0,
+            "own_output_tokens": 0,
+            "wait_s_sum": 0.0,
+            "wait_s_wall": 0.0
+          }
+        ],
+        "spawn": {
+          "enabled": true,
+          "spawned": true,
+          "triggers": [
+            "files"
+          ],
+          "py_files": 9,
+          "estimated_tokens": 19261,
+          "min_py_files": 4,
+          "max_specialist_prompt_tokens": 30000,
+          "area": [
+            "examples/package_json_example.py",
+            "src/marshmallow/exceptions.py",
+            "src/marshmallow/fields.py",
+            "tests/base.py",
+            "tests/test_decorators.py",
+            "tests/test_deserialization.py",
+            "tests/test_fields.py",
+            "tests/test_schema.py",
+            "tests/test_serialization.py"
+          ],
+          "batches": [
+            {
+              "index": 1,
+              "agent": "bug_reviewer/sub1",
+              "files": [
+                "examples/package_json_example.py",
+                "src/marshmallow/exceptions.py"
+              ],
+              "estimated_tokens": 405,
+              "over_budget": false
+            },
+            {
+              "index": 2,
+              "agent": "bug_reviewer/sub2",
+              "files": [
+                "src/marshmallow/fields.py",
+                "tests/test_fields.py"
+              ],
+              "estimated_tokens": 9534,
+              "over_budget": false
+            },
+            {
+              "index": 3,
+              "agent": "bug_reviewer/sub3",
+              "files": [
+                "tests/base.py",
+                "tests/test_decorators.py",
+                "tests/test_deserialization.py"
+              ],
+              "estimated_tokens": 2375,
+              "over_budget": false
+            },
+            {
+              "index": 4,
+              "agent": "bug_reviewer/sub4",
+              "files": [
+                "tests/test_schema.py",
+                "tests/test_serialization.py"
+              ],
+              "estimated_tokens": 6946,
+              "over_budget": false
+            }
+          ],
+          "file_limit_used": 3,
+          "budget_exceeded": false,
+          "token_budget_ignored": false,
+          "max_concurrency": 3,
+          "fan_out": {
+            "wall_s": 208.922,
+            "wait_s_wall": 81.0,
+            "wait_s_sum": 127.546,
+            "net_s": 127.922,
+            "timings": [
+              {
+                "agent": "bug_reviewer/sub1",
+                "start_s": 0.016,
+                "end_s": 8.766,
+                "status": "complete"
+              },
+              {
+                "agent": "bug_reviewer/sub2",
+                "start_s": 0.016,
+                "end_s": 208.922,
+                "status": "complete"
+              },
+              {
+                "agent": "bug_reviewer/sub3",
+                "start_s": 0.016,
+                "end_s": 64.844,
+                "status": "complete"
+              },
+              {
+                "agent": "bug_reviewer/sub4",
+                "start_s": 8.766,
+                "end_s": 102.219,
+                "status": "complete"
+              }
+            ]
+          },
+          "cross_file": {
+            "status": "complete",
+            "duration_s": 26.141,
+            "wait_s": 0.0,
+            "net_duration_s": 26.141,
+            "model_calls": 5
+          }
+        },
+        "own_model_calls": 5,
+        "own_tool_calls": 4,
+        "own_tool_calls_by_tool": {
+          "list_changed_files": 1,
+          "read_diff": 1,
+          "read_file": 2
+        },
+        "own_input_tokens": 43382,
+        "own_output_tokens": 192,
+        "wait_s_sum": 127.546,
+        "wait_s_wall": 81.0
+      },
+      {
+        "status": "complete",
+        "agent": "security_reviewer",
+        "notes": [],
+        "error_class": null,
+        "error": null,
+        "limit": null,
+        "reset_at": null,
+        "findings": [],
+        "dropped": [],
+        "summary": "The pull request refactors the `Field` class hierarchy to use generics and improves type safety by specifying internal types. These changes are structural and do not introduce security vulnerabilities related to untrusted input handling or type confusion. The refactoring appears to be a clean improvement to the library's internal structure.",
+        "model_id": "gemini-3.1-flash-lite",
+        "prompt_version": "d7612cacc2eb",
+        "limits": {
+          "max_model_calls": 15,
+          "max_tool_calls": 25,
+          "max_run_tests_calls": null
+        },
+        "evaluation": true,
+        "item_id": "item_009",
+        "model_calls": 21,
+        "tool_calls": 16,
+        "tool_calls_by_tool": {
+          "list_changed_files": 5,
+          "read_diff": 10,
+          "read_file": 1
+        },
+        "input_tokens": 102525,
+        "output_tokens": 799,
+        "duration_s": 267.063,
+        "wait_s": 262.218,
+        "net_duration_s": 88.689,
+        "waits_by_reason": {
+          "rate_limiter": 112.218,
+          "retry_server": 150.0
+        },
+        "retries_by_reason": {
+          "retry_server": 6
+        },
+        "langsmith_run_id": null,
+        "attempts": [],
+        "transport": "local",
+        "transport_detail": null,
+        "children": [
+          {
+            "status": "complete",
+            "agent": "security_reviewer/sub1",
+            "notes": [],
+            "error_class": null,
+            "error": null,
+            "limit": null,
+            "reset_at": null,
+            "findings": [],
+            "dropped": [],
+            "summary": "The changes in `examples/package_json_example.py` and `src/marshmallow/exceptions.py` are minor refactorings related to type hinting and the `ValidationError` constructor signature. These changes do not introduce any security vulnerabilities such as SQL injection, hardcoded secrets, or other unsafe operations. The refactoring appears to be focused on improving type safety and consistency.",
+            "model_id": "gemini-3.1-flash-lite",
+            "prompt_version": "4ec58a78f96d",
+            "limits": {
+              "max_model_calls": 15,
+              "max_tool_calls": 20,
+              "max_run_tests_calls": 1
+            },
+            "evaluation": true,
+            "item_id": null,
+            "model_calls": 4,
+            "tool_calls": 3,
+            "tool_calls_by_tool": {
+              "list_changed_files": 1,
+              "read_diff": 2
+            },
+            "input_tokens": 12777,
+            "output_tokens": 154,
+            "duration_s": 62.922,
+            "wait_s": 52.656,
+            "net_duration_s": 10.266,
+            "waits_by_reason": {
+              "rate_limiter": 37.656,
+              "retry_server": 15.0
+            },
+            "retries_by_reason": {
+              "retry_server": 1
+            },
+            "langsmith_run_id": "e82359f3-1d58-4b4b-a87b-36b490af8c7c",
+            "attempts": [
+              {
+                "model": "gemini-3.1-flash-lite",
+                "langsmith_run_id": "e82359f3-1d58-4b4b-a87b-36b490af8c7c",
+                "model_calls": 4,
+                "tool_calls": {
+                  "list_changed_files": 1,
+                  "read_diff": 2
+                },
+                "input_tokens": 12777,
+                "output_tokens": 154,
+                "outcome": "complete"
+              }
+            ],
+            "transport": null,
+            "transport_detail": null,
+            "children": [],
+            "spawn": null,
+            "own_model_calls": 0,
+            "own_tool_calls": 0,
+            "own_tool_calls_by_tool": {},
+            "own_input_tokens": 0,
+            "own_output_tokens": 0,
+            "wait_s_sum": 0.0,
+            "wait_s_wall": 0.0
+          },
+          {
+            "status": "complete",
+            "agent": "security_reviewer/sub2",
+            "notes": [],
+            "error_class": null,
+            "error": null,
+            "limit": null,
+            "reset_at": null,
+            "findings": [],
+            "dropped": [],
+            "summary": "The pull request refactors the `Field` class hierarchy in `marshmallow` to use generics and improves type safety by specifying internal types. The changes include making `Field` a generic class, updating subclasses to inherit from the appropriate generic `Field`, and updating tests to use `Raw` instead of the now-abstract `Field` class. These changes are structural and do not introduce security vulnerabilities related to untrusted input or type confusion.",
+            "model_id": "gemini-3.1-flash-lite",
+            "prompt_version": "4da66c2a31ba",
+            "limits": {
+              "max_model_calls": 15,
+              "max_tool_calls": 20,
+              "max_run_tests_calls": 1
+            },
+            "evaluation": true,
+            "item_id": null,
+            "model_calls": 4,
+            "tool_calls": 3,
+            "tool_calls_by_tool": {
+              "list_changed_files": 1,
+              "read_diff": 2
+            },
+            "input_tokens": 21881,
+            "output_tokens": 162,
+            "duration_s": 56.156,
+            "wait_s": 48.531,
+            "net_duration_s": 7.625,
+            "waits_by_reason": {
+              "rate_limiter": 48.531
+            },
+            "retries_by_reason": {},
+            "langsmith_run_id": "abe4a48f-53a8-4f4f-ad31-23e253a2c131",
+            "attempts": [
+              {
+                "model": "gemini-3.1-flash-lite",
+                "langsmith_run_id": "abe4a48f-53a8-4f4f-ad31-23e253a2c131",
+                "model_calls": 4,
+                "tool_calls": {
+                  "list_changed_files": 1,
+                  "read_diff": 2
+                },
+                "input_tokens": 21881,
+                "output_tokens": 162,
+                "outcome": "complete"
+              }
+            ],
+            "transport": null,
+            "transport_detail": null,
+            "children": [],
+            "spawn": null,
+            "own_model_calls": 0,
+            "own_tool_calls": 0,
+            "own_tool_calls_by_tool": {},
+            "own_input_tokens": 0,
+            "own_output_tokens": 0,
+            "wait_s_sum": 0.0,
+            "wait_s_wall": 0.0
+          },
+          {
+            "status": "complete",
+            "agent": "security_reviewer/sub3",
+            "notes": [],
+            "error_class": null,
+            "error": null,
+            "limit": null,
+            "reset_at": null,
+            "findings": [],
+            "dropped": [],
+            "summary": "The pull request refactors the `Field` class hierarchy in `marshmallow` by making `Field` a generic type and replacing its direct usage in tests with more specific field types like `Raw`. These changes are primarily structural and do not introduce security vulnerabilities in the tested files. The refactoring appears to maintain existing functionality while improving type safety and consistency.",
+            "model_id": "gemini-3.1-flash-lite",
+            "prompt_version": "08fe793ee459",
+            "limits": {
+              "max_model_calls": 15,
+              "max_tool_calls": 20,
+              "max_run_tests_calls": 1
+            },
+            "evaluation": true,
+            "item_id": null,
+            "model_calls": 5,
+            "tool_calls": 4,
+            "tool_calls_by_tool": {
+              "list_changed_files": 1,
+              "read_diff": 3
+            },
+            "input_tokens": 18500,
+            "output_tokens": 166,
+            "duration_s": 87.297,
+            "wait_s": 38.813,
+            "net_duration_s": 48.484,
+            "waits_by_reason": {
+              "rate_limiter": 23.813,
+              "retry_server": 15.0
+            },
+            "retries_by_reason": {
+              "retry_server": 1
+            },
+            "langsmith_run_id": "0d0ef922-b69b-4c9a-ae3a-2c92da092e1e",
+            "attempts": [
+              {
+                "model": "gemini-3.1-flash-lite",
+                "langsmith_run_id": "0d0ef922-b69b-4c9a-ae3a-2c92da092e1e",
+                "model_calls": 5,
+                "tool_calls": {
+                  "list_changed_files": 1,
+                  "read_diff": 3
+                },
+                "input_tokens": 18500,
+                "output_tokens": 166,
+                "outcome": "complete"
+              }
+            ],
+            "transport": null,
+            "transport_detail": null,
+            "children": [],
+            "spawn": null,
+            "own_model_calls": 0,
+            "own_tool_calls": 0,
+            "own_tool_calls_by_tool": {},
+            "own_input_tokens": 0,
+            "own_output_tokens": 0,
+            "wait_s_sum": 0.0,
+            "wait_s_wall": 0.0
+          },
+          {
+            "status": "complete",
+            "agent": "security_reviewer/sub4",
+            "notes": [],
+            "error_class": null,
+            "error": null,
+            "limit": null,
+            "reset_at": null,
+            "findings": [],
+            "dropped": [],
+            "summary": "The pull request refactors the `Field` class and its inheritance hierarchy, making `Field` a generic type and updating various tests to use `fields.Raw` instead of `fields.Field` where appropriate. I have reviewed the changes in `tests/test_schema.py` and `tests/test_serialization.py` and found no security defects related to untrusted input handling or type confusion. The changes appear to be a clean refactoring of the library's internal structure.",
+            "model_id": "gemini-3.1-flash-lite",
+            "prompt_version": "0178f9880d11",
+            "limits": {
+              "max_model_calls": 15,
+              "max_tool_calls": 20,
+              "max_run_tests_calls": 1
+            },
+            "evaluation": true,
+            "item_id": null,
+            "model_calls": 4,
+            "tool_calls": 3,
+            "tool_calls_by_tool": {
+              "list_changed_files": 1,
+              "read_diff": 2
+            },
+            "input_tokens": 21996,
+            "output_tokens": 173,
+            "duration_s": 169.016,
+            "wait_s": 107.218,
+            "net_duration_s": 61.798,
+            "waits_by_reason": {
+              "rate_limiter": 2.218,
+              "retry_server": 105.0
+            },
+            "retries_by_reason": {
+              "retry_server": 3
+            },
+            "langsmith_run_id": "342cefe6-e6e5-4d31-a80b-3ac377ac0e99",
+            "attempts": [
+              {
+                "model": "gemini-3.1-flash-lite",
+                "langsmith_run_id": "342cefe6-e6e5-4d31-a80b-3ac377ac0e99",
+                "model_calls": 4,
+                "tool_calls": {
+                  "list_changed_files": 1,
+                  "read_diff": 2
+                },
+                "input_tokens": 21996,
+                "output_tokens": 173,
+                "outcome": "complete"
+              }
+            ],
+            "transport": null,
+            "transport_detail": null,
+            "children": [],
+            "spawn": null,
+            "own_model_calls": 0,
+            "own_tool_calls": 0,
+            "own_tool_calls_by_tool": {},
+            "own_input_tokens": 0,
+            "own_output_tokens": 0,
+            "wait_s_sum": 0.0,
+            "wait_s_wall": 0.0
+          }
+        ],
+        "spawn": {
+          "enabled": true,
+          "spawned": true,
+          "triggers": [
+            "files"
+          ],
+          "py_files": 9,
+          "estimated_tokens": 19261,
+          "min_py_files": 4,
+          "max_specialist_prompt_tokens": 30000,
+          "area": [
+            "examples/package_json_example.py",
+            "src/marshmallow/exceptions.py",
+            "src/marshmallow/fields.py",
+            "tests/base.py",
+            "tests/test_decorators.py",
+            "tests/test_deserialization.py",
+            "tests/test_fields.py",
+            "tests/test_schema.py",
+            "tests/test_serialization.py"
+          ],
+          "batches": [
+            {
+              "index": 1,
+              "agent": "security_reviewer/sub1",
+              "files": [
+                "examples/package_json_example.py",
+                "src/marshmallow/exceptions.py"
+              ],
+              "estimated_tokens": 405,
+              "over_budget": false
+            },
+            {
+              "index": 2,
+              "agent": "security_reviewer/sub2",
+              "files": [
+                "src/marshmallow/fields.py",
+                "tests/test_fields.py"
+              ],
+              "estimated_tokens": 9534,
+              "over_budget": false
+            },
+            {
+              "index": 3,
+              "agent": "security_reviewer/sub3",
+              "files": [
+                "tests/base.py",
+                "tests/test_decorators.py",
+                "tests/test_deserialization.py"
+              ],
+              "estimated_tokens": 2375,
+              "over_budget": false
+            },
+            {
+              "index": 4,
+              "agent": "security_reviewer/sub4",
+              "files": [
+                "tests/test_schema.py",
+                "tests/test_serialization.py"
+              ],
+              "estimated_tokens": 6946,
+              "over_budget": false
+            }
+          ],
+          "file_limit_used": 3,
+          "budget_exceeded": false,
+          "token_budget_ignored": false,
+          "max_concurrency": 3,
+          "fan_out": {
+            "wall_s": 225.188,
+            "wait_s_wall": 163.374,
+            "wait_s_sum": 247.218,
+            "net_s": 61.814,
+            "timings": [
+              {
+                "agent": "security_reviewer/sub1",
+                "start_s": 0.016,
+                "end_s": 62.938,
+                "status": "complete"
+              },
+              {
+                "agent": "security_reviewer/sub2",
+                "start_s": 0.016,
+                "end_s": 56.172,
+                "status": "complete"
+              },
+              {
+                "agent": "security_reviewer/sub3",
+                "start_s": 0.016,
+                "end_s": 87.313,
+                "status": "complete"
+              },
+              {
+                "agent": "security_reviewer/sub4",
+                "start_s": 56.172,
+                "end_s": 225.188,
+                "status": "complete"
+              }
+            ]
+          },
+          "cross_file": {
+            "status": "complete",
+            "duration_s": 41.875,
+            "wait_s": 15.0,
+            "net_duration_s": 26.875,
+            "model_calls": 4
+          }
+        },
+        "own_model_calls": 4,
+        "own_tool_calls": 3,
+        "own_tool_calls_by_tool": {
+          "list_changed_files": 1,
+          "read_diff": 1,
+          "read_file": 1
+        },
+        "own_input_tokens": 27371,
+        "own_output_tokens": 144,
+        "wait_s_sum": 262.218,
+        "wait_s_wall": 178.374
+      },
+      {
+        "status": "partial",
+        "agent": "test_reviewer",
+        "notes": [
+          "test_reviewer/sub3 ended limit_reached; its findings are kept"
+        ],
+        "error_class": null,
+        "error": null,
+        "limit": null,
+        "reset_at": null,
+        "findings": [],
+        "dropped": [],
+        "summary": "The pull request refactors `marshmallow.fields.Field` into a generic type and updates the inheritance hierarchy, replacing direct usage of `fields.Field` with `fields.Raw` in several tests. The changes are consistent with the new design where `Field` is intended as a base class and not for direct use in schemas. The existing tests were updated to reflect this, and the test suite passes.",
+        "model_id": "gemini-3.1-flash-lite",
+        "prompt_version": "2c7eaba3d288",
+        "limits": {
+          "max_model_calls": 20,
+          "max_tool_calls": 30,
+          "max_run_tests_calls": 3
+        },
+        "evaluation": true,
+        "item_id": "item_009",
+        "model_calls": 50,
+        "tool_calls": 45,
+        "tool_calls_by_tool": {
+          "list_changed_files": 5,
+          "read_diff": 14,
+          "read_file": 17,
+          "run_tests": 6,
+          "search_code": 3
+        },
+        "input_tokens": 381443,
+        "output_tokens": 1651,
+        "duration_s": 371.281,
+        "wait_s": 133.266,
+        "net_duration_s": 253.39,
+        "waits_by_reason": {
+          "rate_limiter": 43.266,
+          "retry_server": 90.0
+        },
+        "retries_by_reason": {
+          "retry_server": 6
+        },
+        "langsmith_run_id": "79ede3df-02cc-47e4-820d-9b6ea46d993a",
+        "attempts": [
+          {
+            "model": "gemini-3.1-flash-lite",
+            "langsmith_run_id": "79ede3df-02cc-47e4-820d-9b6ea46d993a",
+            "model_calls": 11,
+            "tool_calls": {
+              "list_changed_files": 1,
+              "read_diff": 5,
+              "run_tests": 3
+            },
+            "input_tokens": 112814,
+            "output_tokens": 323,
+            "outcome": "complete"
+          }
+        ],
+        "transport": null,
+        "transport_detail": null,
+        "children": [
+          {
+            "status": "complete",
+            "agent": "test_reviewer/sub1",
+            "notes": [],
+            "error_class": null,
+            "error": null,
+            "limit": null,
+            "reset_at": null,
+            "findings": [],
+            "dropped": [],
+            "summary": "The pull request refactors `marshmallow.fields.Field` into a generic type and updates related code and documentation. I have reviewed the changes in `examples/package_json_example.py` and `src/marshmallow/exceptions.py` and found no defects. The changes correctly implement the generic type hint and update the `ValidationError` signature to be more flexible.",
+            "model_id": "gemini-3.1-flash-lite",
+            "prompt_version": "3772d3a23741",
+            "limits": {
+              "max_model_calls": 15,
+              "max_tool_calls": 20,
+              "max_run_tests_calls": 1
+            },
+            "evaluation": true,
+            "item_id": "item_009",
+            "model_calls": 5,
+            "tool_calls": 4,
+            "tool_calls_by_tool": {
+              "list_changed_files": 1,
+              "read_diff": 2,
+              "read_file": 1
+            },
+            "input_tokens": 18607,
+            "output_tokens": 176,
+            "duration_s": 88.265,
+            "wait_s": 44.172,
+            "net_duration_s": 44.093,
+            "waits_by_reason": {
+              "rate_limiter": 14.172,
+              "retry_server": 30.0
+            },
+            "retries_by_reason": {
+              "retry_server": 2
+            },
+            "langsmith_run_id": "583450da-6f7a-474c-950c-20b5d636d189",
+            "attempts": [
+              {
+                "model": "gemini-3.1-flash-lite",
+                "langsmith_run_id": "583450da-6f7a-474c-950c-20b5d636d189",
+                "model_calls": 5,
+                "tool_calls": {
+                  "list_changed_files": 1,
+                  "read_diff": 2,
+                  "read_file": 1
+                },
+                "input_tokens": 18607,
+                "output_tokens": 176,
+                "outcome": "complete"
+              }
+            ],
+            "transport": null,
+            "transport_detail": null,
+            "children": [],
+            "spawn": null,
+            "own_model_calls": 0,
+            "own_tool_calls": 0,
+            "own_tool_calls_by_tool": {},
+            "own_input_tokens": 0,
+            "own_output_tokens": 0,
+            "wait_s_sum": 0.0,
+            "wait_s_wall": 0.0
+          },
+          {
+            "status": "complete",
+            "agent": "test_reviewer/sub2",
+            "notes": [],
+            "error_class": null,
+            "error": null,
+            "limit": null,
+            "reset_at": null,
+            "findings": [],
+            "dropped": [],
+            "summary": "The pull request refactors the `Field` class to be a generic type and updates the inheritance hierarchy for various field types. I have reviewed the changes in `src/marshmallow/fields.py` and `tests/test_fields.py` and verified that the tests pass and correctly exercise the new implementation. The changes appear to be a clean refactoring that improves type safety without breaking existing functionality.",
+            "model_id": "gemini-3.1-flash-lite",
+            "prompt_version": "ad53435a28b9",
+            "limits": {
+              "max_model_calls": 15,
+              "max_tool_calls": 20,
+              "max_run_tests_calls": 1
+            },
+            "evaluation": true,
+            "item_id": "item_009",
+            "model_calls": 6,
+            "tool_calls": 5,
+            "tool_calls_by_tool": {
+              "list_changed_files": 1,
+              "read_diff": 2,
+              "read_file": 1,
+              "run_tests": 1
+            },
+            "input_tokens": 44581,
+            "output_tokens": 211,
+            "duration_s": 67.062,
+            "wait_s": 21.797,
+            "net_duration_s": 45.265,
+            "waits_by_reason": {
+              "rate_limiter": 6.797,
+              "retry_server": 15.0
+            },
+            "retries_by_reason": {
+              "retry_server": 1
+            },
+            "langsmith_run_id": "782bcea2-53a6-4c16-ad7e-e1a31601b088",
+            "attempts": [
+              {
+                "model": "gemini-3.1-flash-lite",
+                "langsmith_run_id": "782bcea2-53a6-4c16-ad7e-e1a31601b088",
+                "model_calls": 6,
+                "tool_calls": {
+                  "list_changed_files": 1,
+                  "read_diff": 2,
+                  "read_file": 1,
+                  "run_tests": 1
+                },
+                "input_tokens": 44581,
+                "output_tokens": 211,
+                "outcome": "complete"
+              }
+            ],
+            "transport": null,
+            "transport_detail": null,
+            "children": [],
+            "spawn": null,
+            "own_model_calls": 0,
+            "own_tool_calls": 0,
+            "own_tool_calls_by_tool": {},
+            "own_input_tokens": 0,
+            "own_output_tokens": 0,
+            "wait_s_sum": 0.0,
+            "wait_s_wall": 0.0
+          },
+          {
+            "status": "limit_reached",
+            "agent": "test_reviewer/sub3",
+            "notes": [],
+            "error_class": null,
+            "error": null,
+            "limit": "max_model_calls",
+            "reset_at": null,
+            "findings": [],
+            "dropped": [],
+            "summary": null,
+            "model_id": "gemini-3.1-flash-lite",
+            "prompt_version": "cac0b60a3214",
+            "limits": {
+              "max_model_calls": 15,
+              "max_tool_calls": 20,
+              "max_run_tests_calls": 1
+            },
+            "evaluation": true,
+            "item_id": "item_009",
+            "model_calls": 15,
+            "tool_calls": 15,
+            "tool_calls_by_tool": {
+              "list_changed_files": 1,
+              "read_diff": 3,
+              "read_file": 9,
+              "run_tests": 1,
+              "search_code": 1
+            },
+            "input_tokens": 93478,
+            "output_tokens": 490,
+            "duration_s": 179.578,
+            "wait_s": 0.0,
+            "net_duration_s": 179.578,
+            "waits_by_reason": {},
+            "retries_by_reason": {},
+            "langsmith_run_id": "4faff308-8226-410a-908f-13951795f222",
+            "attempts": [
+              {
+                "model": "gemini-3.1-flash-lite",
+                "langsmith_run_id": "4faff308-8226-410a-908f-13951795f222",
+                "model_calls": 15,
+                "tool_calls": {
+                  "list_changed_files": 1,
+                  "read_diff": 3,
+                  "read_file": 9,
+                  "run_tests": 1,
+                  "search_code": 1
+                },
+                "input_tokens": 93478,
+                "output_tokens": 490,
+                "outcome": "limit_reached"
+              }
+            ],
+            "transport": null,
+            "transport_detail": null,
+            "children": [],
+            "spawn": null,
+            "own_model_calls": 0,
+            "own_tool_calls": 0,
+            "own_tool_calls_by_tool": {},
+            "own_input_tokens": 0,
+            "own_output_tokens": 0,
+            "wait_s_sum": 0.0,
+            "wait_s_wall": 0.0
+          },
+          {
+            "status": "complete",
+            "agent": "test_reviewer/sub4",
+            "notes": [],
+            "error_class": null,
+            "error": null,
+            "limit": null,
+            "reset_at": null,
+            "findings": [],
+            "dropped": [],
+            "summary": "The pull request refactors the `Field` class to be a generic type and updates the inheritance hierarchy, replacing direct usage of `fields.Field` with `fields.Raw` in several tests. The changes are consistent with the new design where `Field` is intended as a base class and not for direct use in schemas. The existing tests were updated to reflect this, and the test suite passes.",
+            "model_id": "gemini-3.1-flash-lite",
+            "prompt_version": "e7c1e8b495f3",
+            "limits": {
+              "max_model_calls": 15,
+              "max_tool_calls": 20,
+              "max_run_tests_calls": 1
+            },
+            "evaluation": true,
+            "item_id": "item_009",
+            "model_calls": 13,
+            "tool_calls": 12,
+            "tool_calls_by_tool": {
+              "list_changed_files": 1,
+              "read_diff": 2,
+              "read_file": 6,
+              "run_tests": 1,
+              "search_code": 2
+            },
+            "input_tokens": 111963,
+            "output_tokens": 451,
+            "duration_s": 262.891,
+            "wait_s": 45.0,
+            "net_duration_s": 217.891,
+            "waits_by_reason": {
+              "retry_server": 45.0
+            },
+            "retries_by_reason": {
+              "retry_server": 3
+            },
+            "langsmith_run_id": "e25bf93e-acff-4328-9ab8-b80bd8711fb2",
+            "attempts": [
+              {
+                "model": "gemini-3.1-flash-lite",
+                "langsmith_run_id": "e25bf93e-acff-4328-9ab8-b80bd8711fb2",
+                "model_calls": 13,
+                "tool_calls": {
+                  "list_changed_files": 1,
+                  "read_diff": 2,
+                  "read_file": 6,
+                  "run_tests": 1,
+                  "search_code": 2
+                },
+                "input_tokens": 111963,
+                "output_tokens": 451,
+                "outcome": "complete"
+              }
+            ],
+            "transport": null,
+            "transport_detail": null,
+            "children": [],
+            "spawn": null,
+            "own_model_calls": 0,
+            "own_tool_calls": 0,
+            "own_tool_calls_by_tool": {},
+            "own_input_tokens": 0,
+            "own_output_tokens": 0,
+            "wait_s_sum": 0.0,
+            "wait_s_wall": 0.0
+          }
+        ],
+        "spawn": {
+          "enabled": true,
+          "spawned": true,
+          "triggers": [
+            "files"
+          ],
+          "py_files": 9,
+          "estimated_tokens": 19261,
+          "min_py_files": 4,
+          "max_specialist_prompt_tokens": 30000,
+          "area": [
+            "examples/package_json_example.py",
+            "src/marshmallow/exceptions.py",
+            "src/marshmallow/fields.py",
+            "tests/base.py",
+            "tests/test_decorators.py",
+            "tests/test_deserialization.py",
+            "tests/test_fields.py",
+            "tests/test_schema.py",
+            "tests/test_serialization.py"
+          ],
+          "batches": [
+            {
+              "index": 1,
+              "agent": "test_reviewer/sub1",
+              "files": [
+                "examples/package_json_example.py",
+                "src/marshmallow/exceptions.py"
+              ],
+              "estimated_tokens": 405,
+              "over_budget": false
+            },
+            {
+              "index": 2,
+              "agent": "test_reviewer/sub2",
+              "files": [
+                "src/marshmallow/fields.py",
+                "tests/test_fields.py"
+              ],
+              "estimated_tokens": 9534,
+              "over_budget": false
+            },
+            {
+              "index": 3,
+              "agent": "test_reviewer/sub3",
+              "files": [
+                "tests/base.py",
+                "tests/test_decorators.py",
+                "tests/test_deserialization.py"
+              ],
+              "estimated_tokens": 2375,
+              "over_budget": false
+            },
+            {
+              "index": 4,
+              "agent": "test_reviewer/sub4",
+              "files": [
+                "tests/test_schema.py",
+                "tests/test_serialization.py"
+              ],
+              "estimated_tokens": 6946,
+              "over_budget": false
+            }
+          ],
+          "file_limit_used": 3,
+          "budget_exceeded": false,
+          "token_budget_ignored": false,
+          "max_concurrency": 3,
+          "fan_out": {
+            "wall_s": 329.953,
+            "wait_s_wall": 95.594,
+            "wait_s_sum": 110.969,
+            "net_s": 234.359,
+            "timings": [
+              {
+                "agent": "test_reviewer/sub1",
+                "start_s": 0.0,
+                "end_s": 88.265,
+                "status": "complete"
+              },
+              {
+                "agent": "test_reviewer/sub2",
+                "start_s": 0.0,
+                "end_s": 67.062,
+                "status": "complete"
+              },
+              {
+                "agent": "test_reviewer/sub3",
+                "start_s": 0.0,
+                "end_s": 179.578,
+                "status": "limit_reached"
+              },
+              {
+                "agent": "test_reviewer/sub4",
+                "start_s": 67.062,
+                "end_s": 329.953,
+                "status": "complete"
+              }
+            ]
+          },
+          "cross_file": {
+            "status": "complete",
+            "duration_s": 41.328,
+            "wait_s": 22.297,
+            "net_duration_s": 19.031,
+            "model_calls": 11
+          }
+        },
+        "own_model_calls": 11,
+        "own_tool_calls": 9,
+        "own_tool_calls_by_tool": {
+          "list_changed_files": 1,
+          "read_diff": 5,
+          "run_tests": 3
+        },
+        "own_input_tokens": 112814,
+        "own_output_tokens": 323,
+        "wait_s_sum": 133.266,
+        "wait_s_wall": 117.891
+      }
+    ],
     "spawn": null,
-    "own_model_calls": 0,
-    "own_tool_calls": 0,
-    "own_tool_calls_by_tool": {},
-    "own_input_tokens": 0,
-    "own_output_tokens": 0,
-    "wait_s_sum": 285.0,
-    "wait_s_wall": 285.0,
-    "plan": []
+    "own_model_calls": 7,
+    "own_tool_calls": 6,
+    "own_tool_calls_by_tool": {
+      "call_bug_reviewer": 1,
+      "call_security_reviewer": 1,
+      "call_test_reviewer": 1,
+      "list_changed_files": 1,
+      "read_diff": 1,
+      "search_code": 1
+    },
+    "own_input_tokens": 44292,
+    "own_output_tokens": 474,
+    "wait_s_sum": 552.405,
+    "wait_s_wall": 406.64,
+    "plan": [
+      {
+        "specialist": "bug_reviewer",
+        "called": true,
+        "reason": "The PR modifies core logic in `src/marshmallow/fields.py` by introducing generics and refactoring inheritance, which requires a check for potential logic defects."
+      },
+      {
+        "specialist": "security_reviewer",
+        "called": true,
+        "reason": "The PR modifies core serialization/deserialization logic, which is a critical area for security, requiring a review for potential vulnerabilities."
+      },
+      {
+        "specialist": "test_reviewer",
+        "called": true,
+        "reason": "The PR modifies several test files and updates tests to match the new `Field` implementation, requiring a review to ensure the tests are still valid and comprehensive."
+      }
+    ]
   },
   "security_mode": "local",
   "scoring": {
-    "decision": "rerun_required",
-    "cause": "RetriesExhausted"
+    "decision": "scored",
+    "cause": "partial: test_reviewer partial"
   },
   "spawn_enabled": true,
   "run_log": [
@@ -152,6 +1512,94 @@
           "input_tokens": 0,
           "output_tokens": 0,
           "outcome": "GoogleAPIError: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}"
+        }
+      ]
+    },
+    {
+      "plan": [
+        {
+          "specialist": "bug_reviewer",
+          "called": true,
+          "reason": "The PR modifies core logic in `src/marshmallow/fields.py` by introducing generics and refactoring inheritance, which requires a check for potential logic defects."
+        },
+        {
+          "specialist": "security_reviewer",
+          "called": true,
+          "reason": "The PR modifies core serialization/deserialization logic, which is a critical area for security, requiring a review for potential vulnerabilities."
+        },
+        {
+          "specialist": "test_reviewer",
+          "called": true,
+          "reason": "The PR modifies several test files and updates tests to match the new `Field` implementation, requiring a review to ensure the tests are still valid and comprehensive."
+        }
+      ],
+      "children": {
+        "bug_reviewer": "complete",
+        "security_reviewer": "complete",
+        "test_reviewer": "partial"
+      },
+      "wait_s_sum": 552.405,
+      "wait_s_wall": 406.64,
+      "own_model_calls": 7,
+      "own_input_tokens": 44292,
+      "own_output_tokens": 474,
+      "security_mode": "local",
+      "security_transport": "local",
+      "security_transport_detail": null,
+      "spawn_enabled": true,
+      "spawn_max_concurrency": 3,
+      "spawned": {
+        "bug_reviewer": {
+          "spawned": true,
+          "subagents": 4,
+          "model_calls": 27
+        },
+        "security_reviewer": {
+          "spawned": true,
+          "subagents": 4,
+          "model_calls": 21
+        },
+        "test_reviewer": {
+          "spawned": true,
+          "subagents": 4,
+          "model_calls": 50
+        }
+      },
+      "started_at": "2026-11-29T18:05:46+00:00",
+      "reason": "close-out: re-run after Nov 24 outage",
+      "status": "partial",
+      "scoring": {
+        "decision": "scored",
+        "cause": "partial: test_reviewer partial"
+      },
+      "retries_by_reason": {
+        "retry_server": 17
+      },
+      "error": null,
+      "model_id": "gemini-3.1-flash-lite",
+      "prompt_version": "4eda79561a8c",
+      "model_calls": 105,
+      "tool_calls": 89,
+      "input_tokens": 701212,
+      "output_tokens": 3896,
+      "duration_s": 1341.203,
+      "wait_s": 552.405,
+      "attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "langsmith_run_id": "1b9c12ac-712f-4c0e-9de0-7902da3ce2e8",
+          "model_calls": 7,
+          "tool_calls": {
+            "call_bug_reviewer": 1,
+            "call_security_reviewer": 1,
+            "call_test_reviewer": 1,
+            "list_changed_files": 1,
+            "read_diff": 1,
+            "search_code": 1
+          },
+          "input_tokens": 44292,
+          "output_tokens": 474,
+          "outcome": "complete"
         }
       ]
     }

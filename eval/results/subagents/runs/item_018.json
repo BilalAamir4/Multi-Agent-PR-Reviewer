@@ -1,15 +1,33 @@
 {
   "result": {
-    "status": "error",
+    "status": "partial",
     "agent": "orchestrator",
-    "notes": [],
-    "error_class": "RetriesExhausted",
-    "error": "evaluation model 'gemini-3.1-flash-lite' still failing with SERVER after 6 retries",
+    "notes": [
+      "test_reviewer ended partial; its findings are kept"
+    ],
+    "error_class": null,
+    "error": null,
     "limit": null,
     "reset_at": null,
     "findings": [],
-    "dropped": [],
-    "summary": null,
+    "dropped": [
+      {
+        "draft": {
+          "file": "src/marshmallow/schema.py",
+          "line_start": 848,
+          "line_end": 853,
+          "category": "other",
+          "severity": "medium",
+          "confidence": 0.9,
+          "title": "Questionable field lookup logic in _run_validator",
+          "explanation": "The code attempts to look up `field_name` in `self.fields` and `self.declared_fields`. However, `self.fields` is a dictionary of `Field` objects, and `self.declared_fields` is also a dictionary of `Field` objects. If `field_name` is not in `self.fields`, it is likely not a field that should be used for `data_key` mapping in this context, or it might be a field that was not properly initialized. More importantly, if `field_name` is not in `self.fields`, it might be a schema-level error or an error on a field that doesn't exist, and blindly looking it up in `self.declared_fields` might not be correct if the schema has been modified or if `field_name` is invalid. While this might not crash, it is logically questionable to look up a field in `declared_fields` if it's not in `fields`. Furthermore, `self.fields` is usually the authoritative source for fields in a schema instance. If `field_name` is not in `self.fields`, it should probably be treated as a schema-level error or handled differently.",
+          "evidence": "848 |                 field_obj: Field | None = None\n849 |                 try:\n850 |                     field_obj = self.fields[field_name]\n851 |                 except KeyError:\n852 |                     if field_name in self.declared_fields:\n853 |                         field_obj = self.declared_fields[field_name]"
+        },
+        "reason": "evidence",
+        "detail": "[bug_reviewer] [bug_reviewer/sub1] evidence does not match any contiguous run of lines in the file"
+      }
+    ],
+    "summary": "The pull request updates `src/marshmallow/schema.py` to correctly handle `data_key` when storing `ValidationError` messages raised in schema validators. The changes were reviewed by the bug and test specialists, who confirmed the logic and the accompanying tests are correct.",
     "model_id": "gemini-3.1-flash-lite",
     "prompt_version": "4eda79561a8c",
     "limits": {
@@ -19,49 +37,680 @@
     },
     "evaluation": true,
     "item_id": "item_018",
-    "model_calls": 0,
-    "tool_calls": 0,
-    "tool_calls_by_tool": {},
-    "input_tokens": 0,
-    "output_tokens": 0,
-    "duration_s": 294.172,
-    "wait_s": 285.0,
-    "net_duration_s": 9.172,
+    "model_calls": 50,
+    "tool_calls": 45,
+    "tool_calls_by_tool": {
+      "call_bug_reviewer": 1,
+      "call_test_reviewer": 1,
+      "list_changed_files": 7,
+      "read_diff": 14,
+      "read_file": 11,
+      "run_tests": 2,
+      "search_code": 9
+    },
+    "input_tokens": 292263,
+    "output_tokens": 2379,
+    "duration_s": 980.703,
+    "wait_s": 263.514,
+    "net_duration_s": 883.328,
     "waits_by_reason": {
-      "retry_server": 285.0
+      "rate_limiter": 58.514,
+      "retry_minute": 175.0,
+      "retry_server": 30.0
     },
     "retries_by_reason": {
-      "retry_server": 6
+      "retry_minute": 3,
+      "retry_server": 2
     },
-    "langsmith_run_id": "e284c3fa-ace8-4ddc-90cc-045aa85a3b14",
+    "langsmith_run_id": "82a575cc-0d5d-4efb-af1a-a78a00851379",
     "attempts": [
       {
         "model": "gemini-3.1-flash-lite",
-        "langsmith_run_id": "e284c3fa-ace8-4ddc-90cc-045aa85a3b14",
-        "model_calls": 0,
-        "tool_calls": {},
-        "input_tokens": 0,
-        "output_tokens": 0,
-        "outcome": "GoogleAPIError: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}"
+        "langsmith_run_id": "82a575cc-0d5d-4efb-af1a-a78a00851379",
+        "model_calls": 4,
+        "tool_calls": {
+          "call_bug_reviewer": 1,
+          "call_test_reviewer": 1,
+          "list_changed_files": 1,
+          "read_diff": 1
+        },
+        "input_tokens": 10131,
+        "output_tokens": 371,
+        "outcome": "complete"
       }
     ],
     "transport": null,
     "transport_detail": null,
-    "children": [],
+    "children": [
+      {
+        "status": "complete",
+        "agent": "bug_reviewer",
+        "notes": [],
+        "error_class": null,
+        "error": null,
+        "limit": null,
+        "reset_at": null,
+        "findings": [],
+        "dropped": [
+          {
+            "draft": {
+              "file": "src/marshmallow/schema.py",
+              "line_start": 848,
+              "line_end": 853,
+              "category": "other",
+              "severity": "medium",
+              "confidence": 0.9,
+              "title": "Questionable field lookup logic in _run_validator",
+              "explanation": "The code attempts to look up `field_name` in `self.fields` and `self.declared_fields`. However, `self.fields` is a dictionary of `Field` objects, and `self.declared_fields` is also a dictionary of `Field` objects. If `field_name` is not in `self.fields`, it is likely not a field that should be used for `data_key` mapping in this context, or it might be a field that was not properly initialized. More importantly, if `field_name` is not in `self.fields`, it might be a schema-level error or an error on a field that doesn't exist, and blindly looking it up in `self.declared_fields` might not be correct if the schema has been modified or if `field_name` is invalid. While this might not crash, it is logically questionable to look up a field in `declared_fields` if it's not in `fields`. Furthermore, `self.fields` is usually the authoritative source for fields in a schema instance. If `field_name` is not in `self.fields`, it should probably be treated as a schema-level error or handled differently.",
+              "evidence": "848 |                 field_obj: Field | None = None\n849 |                 try:\n850 |                     field_obj = self.fields[field_name]\n851 |                 except KeyError:\n852 |                     if field_name in self.declared_fields:\n853 |                         field_obj = self.declared_fields[field_name]"
+            },
+            "reason": "evidence",
+            "detail": "[bug_reviewer/sub1] evidence does not match any contiguous run of lines in the file"
+          }
+        ],
+        "summary": "The pull request updates `_run_validator` in `src/marshmallow/schema.py` to correctly map `field_name` to `data_key` when a `ValidationError` is raised during schema validation. It ensures that if a field has a `data_key` defined, that key is used in the error store instead of the internal field name. The logic correctly handles field lookups in both `self.fields` and `self.declared_fields` and accounts for the `SCHEMA` constant.",
+        "model_id": "gemini-3.1-flash-lite",
+        "prompt_version": "5271f6cf460a",
+        "limits": {
+          "max_model_calls": 20,
+          "max_tool_calls": 30,
+          "max_run_tests_calls": null
+        },
+        "evaluation": true,
+        "item_id": "item_018",
+        "model_calls": 18,
+        "tool_calls": 15,
+        "tool_calls_by_tool": {
+          "list_changed_files": 3,
+          "read_diff": 6,
+          "read_file": 5,
+          "search_code": 1
+        },
+        "input_tokens": 92305,
+        "output_tokens": 1109,
+        "duration_s": 954.766,
+        "wait_s": 108.202,
+        "net_duration_s": 896.766,
+        "waits_by_reason": {
+          "rate_limiter": 50.202,
+          "retry_minute": 58.0
+        },
+        "retries_by_reason": {
+          "retry_minute": 1
+        },
+        "langsmith_run_id": "c9990730-e642-455c-b22d-69cf44429779",
+        "attempts": [
+          {
+            "model": "gemini-3.1-flash-lite",
+            "langsmith_run_id": "c9990730-e642-455c-b22d-69cf44429779",
+            "model_calls": 4,
+            "tool_calls": {
+              "list_changed_files": 1,
+              "read_diff": 1,
+              "read_file": 1
+            },
+            "input_tokens": 17425,
+            "output_tokens": 190,
+            "outcome": "complete"
+          }
+        ],
+        "transport": null,
+        "transport_detail": null,
+        "children": [
+          {
+            "status": "complete",
+            "agent": "bug_reviewer/sub1",
+            "notes": [],
+            "error_class": null,
+            "error": null,
+            "limit": null,
+            "reset_at": null,
+            "findings": [],
+            "dropped": [
+              {
+                "draft": {
+                  "file": "src/marshmallow/schema.py",
+                  "line_start": 848,
+                  "line_end": 853,
+                  "category": "other",
+                  "severity": "medium",
+                  "confidence": 0.9,
+                  "title": "Questionable field lookup logic in _run_validator",
+                  "explanation": "The code attempts to look up `field_name` in `self.fields` and `self.declared_fields`. However, `self.fields` is a dictionary of `Field` objects, and `self.declared_fields` is also a dictionary of `Field` objects. If `field_name` is not in `self.fields`, it is likely not a field that should be used for `data_key` mapping in this context, or it might be a field that was not properly initialized. More importantly, if `field_name` is not in `self.fields`, it might be a schema-level error or an error on a field that doesn't exist, and blindly looking it up in `self.declared_fields` might not be correct if the schema has been modified or if `field_name` is invalid. While this might not crash, it is logically questionable to look up a field in `declared_fields` if it's not in `fields`. Furthermore, `self.fields` is usually the authoritative source for fields in a schema instance. If `field_name` is not in `self.fields`, it should probably be treated as a schema-level error or handled differently.",
+                  "evidence": "848 |                 field_obj: Field | None = None\n849 |                 try:\n850 |                     field_obj = self.fields[field_name]\n851 |                 except KeyError:\n852 |                     if field_name in self.declared_fields:\n853 |                         field_obj = self.declared_fields[field_name]"
+                },
+                "reason": "evidence",
+                "detail": "evidence does not match any contiguous run of lines in the file"
+              }
+            ],
+            "summary": "The pull request modifies `_run_validator` in `src/marshmallow/schema.py` to correctly map `field_name` to `data_key` when a `ValidationError` is raised in a schema validator. It also updates `src/marshmallow/decorators.py` to use `types.SchemaValidator` for type hinting. The logic in `_run_validator` attempts to resolve the `data_key` by looking up the field in `self.fields` and `self.declared_fields`.",
+            "model_id": "gemini-3.1-flash-lite",
+            "prompt_version": "2c114b30b9cf",
+            "limits": {
+              "max_model_calls": 15,
+              "max_tool_calls": 20,
+              "max_run_tests_calls": 1
+            },
+            "evaluation": true,
+            "item_id": "item_018",
+            "model_calls": 9,
+            "tool_calls": 8,
+            "tool_calls_by_tool": {
+              "list_changed_files": 1,
+              "read_diff": 3,
+              "read_file": 3,
+              "search_code": 1
+            },
+            "input_tokens": 54474,
+            "output_tokens": 707,
+            "duration_s": 923.641,
+            "wait_s": 50.202,
+            "net_duration_s": 873.439,
+            "waits_by_reason": {
+              "rate_limiter": 50.202
+            },
+            "retries_by_reason": {},
+            "langsmith_run_id": "724fc674-ab73-49b1-a68c-94ddc194b850",
+            "attempts": [
+              {
+                "model": "gemini-3.1-flash-lite",
+                "langsmith_run_id": "724fc674-ab73-49b1-a68c-94ddc194b850",
+                "model_calls": 9,
+                "tool_calls": {
+                  "list_changed_files": 1,
+                  "read_diff": 3,
+                  "read_file": 3,
+                  "search_code": 1
+                },
+                "input_tokens": 54474,
+                "output_tokens": 707,
+                "outcome": "complete"
+              }
+            ],
+            "transport": null,
+            "transport_detail": null,
+            "children": [],
+            "spawn": null,
+            "own_model_calls": 0,
+            "own_tool_calls": 0,
+            "own_tool_calls_by_tool": {},
+            "own_input_tokens": 0,
+            "own_output_tokens": 0,
+            "wait_s_sum": 0.0,
+            "wait_s_wall": 0.0
+          },
+          {
+            "status": "complete",
+            "agent": "bug_reviewer/sub2",
+            "notes": [],
+            "error_class": null,
+            "error": null,
+            "limit": null,
+            "reset_at": null,
+            "findings": [],
+            "dropped": [],
+            "summary": "The change updates `_run_validator` in `src/marshmallow/schema.py` to correctly map `field_name` to `data_key` when a `ValidationError` is raised during schema validation. It ensures that if a field has a `data_key` defined, that key is used in the error store instead of the internal field name. The logic correctly handles field lookups in both `self.fields` and `self.declared_fields` and accounts for the `SCHEMA` constant.",
+            "model_id": "gemini-3.1-flash-lite",
+            "prompt_version": "c5bd94da2a35",
+            "limits": {
+              "max_model_calls": 15,
+              "max_tool_calls": 20,
+              "max_run_tests_calls": 1
+            },
+            "evaluation": true,
+            "item_id": "item_018",
+            "model_calls": 5,
+            "tool_calls": 4,
+            "tool_calls_by_tool": {
+              "list_changed_files": 1,
+              "read_diff": 2,
+              "read_file": 1
+            },
+            "input_tokens": 20406,
+            "output_tokens": 212,
+            "duration_s": 89.453,
+            "wait_s": 58.0,
+            "net_duration_s": 31.453,
+            "waits_by_reason": {
+              "retry_minute": 58.0
+            },
+            "retries_by_reason": {
+              "retry_minute": 1
+            },
+            "langsmith_run_id": "2be7f09d-02cc-4cd3-a47c-6eb3194b4860",
+            "attempts": [
+              {
+                "model": "gemini-3.1-flash-lite",
+                "langsmith_run_id": "2be7f09d-02cc-4cd3-a47c-6eb3194b4860",
+                "model_calls": 5,
+                "tool_calls": {
+                  "list_changed_files": 1,
+                  "read_diff": 2,
+                  "read_file": 1
+                },
+                "input_tokens": 20406,
+                "output_tokens": 212,
+                "outcome": "complete"
+              }
+            ],
+            "transport": null,
+            "transport_detail": null,
+            "children": [],
+            "spawn": null,
+            "own_model_calls": 0,
+            "own_tool_calls": 0,
+            "own_tool_calls_by_tool": {},
+            "own_input_tokens": 0,
+            "own_output_tokens": 0,
+            "wait_s_sum": 0.0,
+            "wait_s_wall": 0.0
+          }
+        ],
+        "spawn": {
+          "enabled": true,
+          "spawned": true,
+          "triggers": [
+            "files"
+          ],
+          "py_files": 4,
+          "estimated_tokens": 2002,
+          "min_py_files": 4,
+          "max_specialist_prompt_tokens": 30000,
+          "area": [
+            "src/marshmallow/decorators.py",
+            "src/marshmallow/schema.py",
+            "src/marshmallow/types.py",
+            "tests/test_decorators.py"
+          ],
+          "batches": [
+            {
+              "index": 1,
+              "agent": "bug_reviewer/sub1",
+              "files": [
+                "src/marshmallow/decorators.py",
+                "tests/test_decorators.py"
+              ],
+              "estimated_tokens": 865,
+              "over_budget": false
+            },
+            {
+              "index": 2,
+              "agent": "bug_reviewer/sub2",
+              "files": [
+                "src/marshmallow/schema.py",
+                "src/marshmallow/types.py"
+              ],
+              "estimated_tokens": 1137,
+              "over_budget": false
+            }
+          ],
+          "file_limit_used": 3,
+          "budget_exceeded": false,
+          "token_budget_ignored": false,
+          "max_concurrency": 3,
+          "fan_out": {
+            "wall_s": 923.657,
+            "wait_s_wall": 58.0,
+            "wait_s_sum": 108.202,
+            "net_s": 865.657,
+            "timings": [
+              {
+                "agent": "bug_reviewer/sub1",
+                "start_s": 0.016,
+                "end_s": 923.657,
+                "status": "complete"
+              },
+              {
+                "agent": "bug_reviewer/sub2",
+                "start_s": 0.016,
+                "end_s": 89.469,
+                "status": "complete"
+              }
+            ]
+          },
+          "cross_file": {
+            "status": "complete",
+            "duration_s": 31.109,
+            "wait_s": 0.0,
+            "net_duration_s": 31.109,
+            "model_calls": 4
+          }
+        },
+        "own_model_calls": 4,
+        "own_tool_calls": 3,
+        "own_tool_calls_by_tool": {
+          "list_changed_files": 1,
+          "read_diff": 1,
+          "read_file": 1
+        },
+        "own_input_tokens": 17425,
+        "own_output_tokens": 190,
+        "wait_s_sum": 108.202,
+        "wait_s_wall": 58.0
+      },
+      {
+        "status": "partial",
+        "agent": "test_reviewer",
+        "notes": [
+          "test_reviewer/sub1 ended limit_reached; its findings are kept"
+        ],
+        "error_class": null,
+        "error": null,
+        "limit": null,
+        "reset_at": null,
+        "findings": [],
+        "dropped": [],
+        "summary": "The pull request updates `_run_validator` in `src/marshmallow/schema.py` to correctly map `ValidationError`s raised by schema validators to the `data_key` of the associated field, rather than the internal field name. The new tests in `tests/test_decorators.py` verify this behavior by ensuring that errors are correctly keyed by `data_key` in the resulting error dictionary. The implementation correctly handles both field-specific and schema-level errors, and the tests provide adequate coverage for these scenarios.",
+        "model_id": "gemini-3.1-flash-lite",
+        "prompt_version": "2c7eaba3d288",
+        "limits": {
+          "max_model_calls": 20,
+          "max_tool_calls": 30,
+          "max_run_tests_calls": 3
+        },
+        "evaluation": true,
+        "item_id": "item_018",
+        "model_calls": 28,
+        "tool_calls": 26,
+        "tool_calls_by_tool": {
+          "list_changed_files": 3,
+          "read_diff": 7,
+          "read_file": 6,
+          "run_tests": 2,
+          "search_code": 8
+        },
+        "input_tokens": 189827,
+        "output_tokens": 899,
+        "duration_s": 320.61,
+        "wait_s": 140.312,
+        "net_duration_s": 238.267,
+        "waits_by_reason": {
+          "rate_limiter": 8.312,
+          "retry_minute": 117.0,
+          "retry_server": 15.0
+        },
+        "retries_by_reason": {
+          "retry_minute": 2,
+          "retry_server": 1
+        },
+        "langsmith_run_id": "750d2f0d-cdee-47ed-b9e2-c62160467908",
+        "attempts": [
+          {
+            "model": "gemini-3.1-flash-lite",
+            "langsmith_run_id": "750d2f0d-cdee-47ed-b9e2-c62160467908",
+            "model_calls": 6,
+            "tool_calls": {
+              "list_changed_files": 1,
+              "read_diff": 2,
+              "read_file": 1,
+              "run_tests": 1
+            },
+            "input_tokens": 28648,
+            "output_tokens": 261,
+            "outcome": "complete"
+          }
+        ],
+        "transport": null,
+        "transport_detail": null,
+        "children": [
+          {
+            "status": "limit_reached",
+            "agent": "test_reviewer/sub1",
+            "notes": [],
+            "error_class": null,
+            "error": null,
+            "limit": "max_model_calls",
+            "reset_at": null,
+            "findings": [],
+            "dropped": [],
+            "summary": null,
+            "model_id": "gemini-3.1-flash-lite",
+            "prompt_version": "380282243a3b",
+            "limits": {
+              "max_model_calls": 15,
+              "max_tool_calls": 20,
+              "max_run_tests_calls": 1
+            },
+            "evaluation": true,
+            "item_id": "item_018",
+            "model_calls": 15,
+            "tool_calls": 15,
+            "tool_calls_by_tool": {
+              "list_changed_files": 1,
+              "read_diff": 2,
+              "read_file": 4,
+              "search_code": 8
+            },
+            "input_tokens": 128429,
+            "output_tokens": 374,
+            "duration_s": 291.562,
+            "wait_s": 73.0,
+            "net_duration_s": 218.562,
+            "waits_by_reason": {
+              "retry_minute": 58.0,
+              "retry_server": 15.0
+            },
+            "retries_by_reason": {
+              "retry_minute": 1,
+              "retry_server": 1
+            },
+            "langsmith_run_id": "9499f5e5-52c1-4fdd-bd75-49dbc59b8f6a",
+            "attempts": [
+              {
+                "model": "gemini-3.1-flash-lite",
+                "langsmith_run_id": "9499f5e5-52c1-4fdd-bd75-49dbc59b8f6a",
+                "model_calls": 15,
+                "tool_calls": {
+                  "list_changed_files": 1,
+                  "read_diff": 2,
+                  "read_file": 4,
+                  "search_code": 8
+                },
+                "input_tokens": 128429,
+                "output_tokens": 374,
+                "outcome": "limit_reached"
+              }
+            ],
+            "transport": null,
+            "transport_detail": null,
+            "children": [],
+            "spawn": null,
+            "own_model_calls": 0,
+            "own_tool_calls": 0,
+            "own_tool_calls_by_tool": {},
+            "own_input_tokens": 0,
+            "own_output_tokens": 0,
+            "wait_s_sum": 0.0,
+            "wait_s_wall": 0.0
+          },
+          {
+            "status": "complete",
+            "agent": "test_reviewer/sub2",
+            "notes": [],
+            "error_class": null,
+            "error": null,
+            "limit": null,
+            "reset_at": null,
+            "findings": [],
+            "dropped": [],
+            "summary": "The pull request correctly updates `_run_validator` in `src/marshmallow/schema.py` to use the `data_key` of a field when reporting `ValidationError`s raised by schema validators. The new tests in `tests/test_decorators.py` effectively verify this behavior by checking that errors are correctly mapped to the `data_key` in the resulting error dictionary. The changes are consistent with the intended fix.",
+            "model_id": "gemini-3.1-flash-lite",
+            "prompt_version": "236d4826f33c",
+            "limits": {
+              "max_model_calls": 15,
+              "max_tool_calls": 20,
+              "max_run_tests_calls": 1
+            },
+            "evaluation": true,
+            "item_id": "item_018",
+            "model_calls": 7,
+            "tool_calls": 6,
+            "tool_calls_by_tool": {
+              "list_changed_files": 1,
+              "read_diff": 3,
+              "read_file": 1,
+              "run_tests": 1
+            },
+            "input_tokens": 32750,
+            "output_tokens": 264,
+            "duration_s": 117.547,
+            "wait_s": 59.0,
+            "net_duration_s": 58.547,
+            "waits_by_reason": {
+              "retry_minute": 59.0
+            },
+            "retries_by_reason": {
+              "retry_minute": 1
+            },
+            "langsmith_run_id": "fee4e896-22c1-49cf-a853-b7be2d097cdb",
+            "attempts": [
+              {
+                "model": "gemini-3.1-flash-lite",
+                "langsmith_run_id": "fee4e896-22c1-49cf-a853-b7be2d097cdb",
+                "model_calls": 7,
+                "tool_calls": {
+                  "list_changed_files": 1,
+                  "read_diff": 3,
+                  "read_file": 1,
+                  "run_tests": 1
+                },
+                "input_tokens": 32750,
+                "output_tokens": 264,
+                "outcome": "complete"
+              }
+            ],
+            "transport": null,
+            "transport_detail": null,
+            "children": [],
+            "spawn": null,
+            "own_model_calls": 0,
+            "own_tool_calls": 0,
+            "own_tool_calls_by_tool": {},
+            "own_input_tokens": 0,
+            "own_output_tokens": 0,
+            "wait_s_sum": 0.0,
+            "wait_s_wall": 0.0
+          }
+        ],
+        "spawn": {
+          "enabled": true,
+          "spawned": true,
+          "triggers": [
+            "files"
+          ],
+          "py_files": 4,
+          "estimated_tokens": 2002,
+          "min_py_files": 4,
+          "max_specialist_prompt_tokens": 30000,
+          "area": [
+            "src/marshmallow/decorators.py",
+            "src/marshmallow/schema.py",
+            "src/marshmallow/types.py",
+            "tests/test_decorators.py"
+          ],
+          "batches": [
+            {
+              "index": 1,
+              "agent": "test_reviewer/sub1",
+              "files": [
+                "src/marshmallow/decorators.py",
+                "tests/test_decorators.py"
+              ],
+              "estimated_tokens": 865,
+              "over_budget": false
+            },
+            {
+              "index": 2,
+              "agent": "test_reviewer/sub2",
+              "files": [
+                "src/marshmallow/schema.py",
+                "src/marshmallow/types.py"
+              ],
+              "estimated_tokens": 1137,
+              "over_budget": false
+            }
+          ],
+          "file_limit_used": 3,
+          "budget_exceeded": false,
+          "token_budget_ignored": false,
+          "max_concurrency": 3,
+          "fan_out": {
+            "wall_s": 291.578,
+            "wait_s_wall": 74.031,
+            "wait_s_sum": 132.0,
+            "net_s": 217.547,
+            "timings": [
+              {
+                "agent": "test_reviewer/sub1",
+                "start_s": 0.016,
+                "end_s": 291.578,
+                "status": "limit_reached"
+              },
+              {
+                "agent": "test_reviewer/sub2",
+                "start_s": 0.016,
+                "end_s": 117.563,
+                "status": "complete"
+              }
+            ]
+          },
+          "cross_file": {
+            "status": "complete",
+            "duration_s": 29.032,
+            "wait_s": 8.312,
+            "net_duration_s": 20.72,
+            "model_calls": 6
+          }
+        },
+        "own_model_calls": 6,
+        "own_tool_calls": 5,
+        "own_tool_calls_by_tool": {
+          "list_changed_files": 1,
+          "read_diff": 2,
+          "read_file": 1,
+          "run_tests": 1
+        },
+        "own_input_tokens": 28648,
+        "own_output_tokens": 261,
+        "wait_s_sum": 140.312,
+        "wait_s_wall": 82.343
+      }
+    ],
     "spawn": null,
-    "own_model_calls": 0,
-    "own_tool_calls": 0,
-    "own_tool_calls_by_tool": {},
-    "own_input_tokens": 0,
-    "own_output_tokens": 0,
-    "wait_s_sum": 285.0,
-    "wait_s_wall": 285.0,
-    "plan": []
+    "own_model_calls": 4,
+    "own_tool_calls": 4,
+    "own_tool_calls_by_tool": {
+      "call_bug_reviewer": 1,
+      "call_test_reviewer": 1,
+      "list_changed_files": 1,
+      "read_diff": 1
+    },
+    "own_input_tokens": 10131,
+    "own_output_tokens": 371,
+    "wait_s_sum": 263.514,
+    "wait_s_wall": 97.375,
+    "plan": [
+      {
+        "specialist": "bug_reviewer",
+        "called": true,
+        "reason": "The change modifies core schema validation logic, requiring a check for potential logic errors in field name/data_key mapping."
+      },
+      {
+        "specialist": "security_reviewer",
+        "called": false,
+        "reason": "The change does not involve security-sensitive operations like database access, shell calls, or untrusted input parsing."
+      },
+      {
+        "specialist": "test_reviewer",
+        "called": true,
+        "reason": "The PR includes new tests in `tests/test_decorators.py` that need verification for coverage of the modified schema validation logic."
+      }
+    ]
   },
   "security_mode": "local",
   "scoring": {
-    "decision": "rerun_required",
-    "cause": "RetriesExhausted"
+    "decision": "scored",
+    "cause": "partial: test_reviewer partial"
   },
   "spawn_enabled": true,
   "run_log": [
@@ -107,6 +756,87 @@
           "input_tokens": 0,
           "output_tokens": 0,
           "outcome": "GoogleAPIError: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}"
+        }
+      ]
+    },
+    {
+      "plan": [
+        {
+          "specialist": "bug_reviewer",
+          "called": true,
+          "reason": "The change modifies core schema validation logic, requiring a check for potential logic errors in field name/data_key mapping."
+        },
+        {
+          "specialist": "security_reviewer",
+          "called": false,
+          "reason": "The change does not involve security-sensitive operations like database access, shell calls, or untrusted input parsing."
+        },
+        {
+          "specialist": "test_reviewer",
+          "called": true,
+          "reason": "The PR includes new tests in `tests/test_decorators.py` that need verification for coverage of the modified schema validation logic."
+        }
+      ],
+      "children": {
+        "bug_reviewer": "complete",
+        "test_reviewer": "partial"
+      },
+      "wait_s_sum": 263.514,
+      "wait_s_wall": 97.375,
+      "own_model_calls": 4,
+      "own_input_tokens": 10131,
+      "own_output_tokens": 371,
+      "security_mode": "local",
+      "security_transport": null,
+      "security_transport_detail": null,
+      "spawn_enabled": true,
+      "spawn_max_concurrency": 3,
+      "spawned": {
+        "bug_reviewer": {
+          "spawned": true,
+          "subagents": 2,
+          "model_calls": 18
+        },
+        "test_reviewer": {
+          "spawned": true,
+          "subagents": 2,
+          "model_calls": 28
+        }
+      },
+      "started_at": "2026-12-02T19:20:39+00:00",
+      "reason": "close-out: re-run after Nov 24 outage",
+      "status": "partial",
+      "scoring": {
+        "decision": "scored",
+        "cause": "partial: test_reviewer partial"
+      },
+      "retries_by_reason": {
+        "retry_minute": 3,
+        "retry_server": 2
+      },
+      "error": null,
+      "model_id": "gemini-3.1-flash-lite",
+      "prompt_version": "4eda79561a8c",
+      "model_calls": 50,
+      "tool_calls": 45,
+      "input_tokens": 292263,
+      "output_tokens": 2379,
+      "duration_s": 980.703,
+      "wait_s": 263.514,
+      "attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "langsmith_run_id": "82a575cc-0d5d-4efb-af1a-a78a00851379",
+          "model_calls": 4,
+          "tool_calls": {
+            "call_bug_reviewer": 1,
+            "call_test_reviewer": 1,
+            "list_changed_files": 1,
+            "read_diff": 1
+          },
+          "input_tokens": 10131,
+          "output_tokens": 371,
+          "outcome": "complete"
         }
       ]
     }

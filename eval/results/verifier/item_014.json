@@ -1,0 +1,45 @@
+{
+  "item_id": "item_014",
+  "config": "verifier",
+  "findings": [
+    {
+      "file": "sqlite_utils/db.py",
+      "line_start": 810,
+      "line_end": 817,
+      "category": "other",
+      "severity": "medium",
+      "confidence": 1.0,
+      "title": "Unsafe and unnecessary manual SQL construction for table filtering",
+      "explanation": "The code constructs a SQL query with a `WHERE \"table\" IN (...)` clause by directly embedding table names into the SQL string (lines 812-814). It then sets `tables_list` to `None` (line 815) and passes `None` as the parameters to `self.execute` (line 817). While this avoids SQL injection if the table names are trusted, it is a poor practice compared to using parameterized queries (e.g., `WHERE \"table\" IN (?, ?, ?)`). More importantly, the logic is unnecessarily complex and potentially fragile. If `tables` is provided, the code correctly builds the SQL, but it should have used parameterized queries instead of string formatting.",
+      "evidence": "        tables_list = list(tables) if tables else None\n        if tables_list:\n            sql += ' where \"table\" in ({})'.format(\n                \", \".join(\"'{}'\".format(table) for table in tables_list)\n            )\n            tables_list = None\n        try:\n            return {r[0]: r[1] for r in self.execute(sql, tables_list).fetchall()}",
+      "agent": "bug_reviewer",
+      "model": "gemini-3.1-flash-lite"
+    },
+    {
+      "file": "sqlite_utils/db.py",
+      "line_start": 812,
+      "line_end": 814,
+      "category": "sql_injection",
+      "severity": "medium",
+      "confidence": 0.8,
+      "title": "Potential SQL injection in cached_counts table filtering",
+      "explanation": "The code constructs a SQL query by formatting table names directly into the string. While the table names are quoted, this is still a manual construction that could be vulnerable if the table names are not properly sanitized or if the quoting mechanism is bypassed. It is safer to use parameterized queries for all user-provided values.",
+      "evidence": "        if tables_list:\n            sql += ' where \"table\" in ({})'.format(\n                \", \".join(\"'{}'\".format(table) for table in tables_list)\n            )",
+      "agent": "security_reviewer/sub2",
+      "model": "gemini-3.1-flash-lite"
+    },
+    {
+      "file": "sqlite_utils/db.py",
+      "line_start": 810,
+      "line_end": 817,
+      "category": "wrong_comparison",
+      "severity": "high",
+      "confidence": 1.0,
+      "title": "Incorrect SQL query construction and potential SQL injection",
+      "explanation": "The code sets `tables_list` to `None` inside the `if tables_list:` block, and then passes `tables_list` (which is now `None`) to `self.execute(sql, tables_list)`. This means the `where` clause added to the SQL is never actually parameterized or used correctly, and the `execute` call will not receive the parameters it expects if the SQL had placeholders (though here it seems to be using string formatting for the values, which is also a potential issue, but the immediate bug is passing `None` as parameters when the SQL might expect them). Actually, looking closer, the SQL is built with string formatting, so it doesn't have `?` placeholders, but passing `None` to `execute` is fine. However, the logic is confusing and likely incorrect if `tables` was provided. Wait, if `tables` was provided, `tables_list` is not None, the `if` block runs, `sql` is updated, `tables_list` becomes `None`, and then `execute(sql, None)` is called. This seems to work for the SQL string, but it's very strange. Wait, the previous code was `self.execute(sql, tables)`. The new code is `self.execute(sql, tables_list)`. This is definitely a change in behavior. If `tables` was provided, the old code passed it as parameters. The new code embeds the table names directly into the SQL string and passes `None` as parameters. This is a significant change. If the intention was to fix type errors, this might have introduced a bug. Actually, the `tables` parameter in the old code was used as parameters for `?` placeholders. The new code removes the `?` placeholders and uses string formatting. This is a change in how the query is constructed. If `tables` contains malicious input, this is now a SQL injection vulnerability.",
+      "evidence": "        if tables_list:\n            sql += ' where \"table\" in ({})'.format(\n                \", \".join(\"'{}'\".format(table) for table in tables_list)\n            )\n            tables_list = None\n        try:\n            return {r[0]: r[1] for r in self.execute(sql, tables_list).fetchall()}",
+      "agent": "test_reviewer",
+      "model": "gemini-3.1-flash-lite"
+    }
+  ]
+}

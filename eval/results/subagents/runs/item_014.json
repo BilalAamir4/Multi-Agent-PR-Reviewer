@@ -1,15 +1,77 @@
 {
   "result": {
-    "status": "error",
+    "status": "partial",
     "agent": "orchestrator",
-    "notes": [],
-    "error_class": "RetriesExhausted",
-    "error": "evaluation model 'gemini-3.1-flash-lite' still failing with SERVER after 6 retries",
+    "notes": [
+      "test_reviewer ended partial; its findings are kept"
+    ],
+    "error_class": null,
+    "error": null,
     "limit": null,
     "reset_at": null,
-    "findings": [],
-    "dropped": [],
-    "summary": null,
+    "findings": [
+      {
+        "file": "sqlite_utils/db.py",
+        "line_start": 810,
+        "line_end": 817,
+        "category": "other",
+        "severity": "medium",
+        "confidence": 1.0,
+        "title": "Unsafe and unnecessary manual SQL construction for table filtering",
+        "explanation": "The code constructs a SQL query with a `WHERE \"table\" IN (...)` clause by directly embedding table names into the SQL string (lines 812-814). It then sets `tables_list` to `None` (line 815) and passes `None` as the parameters to `self.execute` (line 817). While this avoids SQL injection if the table names are trusted, it is a poor practice compared to using parameterized queries (e.g., `WHERE \"table\" IN (?, ?, ?)`). More importantly, the logic is unnecessarily complex and potentially fragile. If `tables` is provided, the code correctly builds the SQL, but it should have used parameterized queries instead of string formatting.",
+        "evidence": "        tables_list = list(tables) if tables else None\n        if tables_list:\n            sql += ' where \"table\" in ({})'.format(\n                \", \".join(\"'{}'\".format(table) for table in tables_list)\n            )\n            tables_list = None\n        try:\n            return {r[0]: r[1] for r in self.execute(sql, tables_list).fetchall()}",
+        "agent": "bug_reviewer",
+        "model": "gemini-3.1-flash-lite"
+      },
+      {
+        "file": "sqlite_utils/db.py",
+        "line_start": 812,
+        "line_end": 814,
+        "category": "sql_injection",
+        "severity": "medium",
+        "confidence": 0.8,
+        "title": "Potential SQL injection in cached_counts table filtering",
+        "explanation": "The code constructs a SQL query by formatting table names directly into the string. While the table names are quoted, this is still a manual construction that could be vulnerable if the table names are not properly sanitized or if the quoting mechanism is bypassed. It is safer to use parameterized queries for all user-provided values.",
+        "evidence": "        if tables_list:\n            sql += ' where \"table\" in ({})'.format(\n                \", \".join(\"'{}'\".format(table) for table in tables_list)\n            )",
+        "agent": "security_reviewer/sub2",
+        "model": "gemini-3.1-flash-lite"
+      },
+      {
+        "file": "sqlite_utils/db.py",
+        "line_start": 810,
+        "line_end": 817,
+        "category": "wrong_comparison",
+        "severity": "high",
+        "confidence": 1.0,
+        "title": "Incorrect SQL query construction and potential SQL injection",
+        "explanation": "The code sets `tables_list` to `None` inside the `if tables_list:` block, and then passes `tables_list` (which is now `None`) to `self.execute(sql, tables_list)`. This means the `where` clause added to the SQL is never actually parameterized or used correctly, and the `execute` call will not receive the parameters it expects if the SQL had placeholders (though here it seems to be using string formatting for the values, which is also a potential issue, but the immediate bug is passing `None` as parameters when the SQL might expect them). Actually, looking closer, the SQL is built with string formatting, so it doesn't have `?` placeholders, but passing `None` to `execute` is fine. However, the logic is confusing and likely incorrect if `tables` was provided. Wait, if `tables` was provided, `tables_list` is not None, the `if` block runs, `sql` is updated, `tables_list` becomes `None`, and then `execute(sql, None)` is called. This seems to work for the SQL string, but it's very strange. Wait, the previous code was `self.execute(sql, tables)`. The new code is `self.execute(sql, tables_list)`. This is definitely a change in behavior. If `tables` was provided, the old code passed it as parameters. The new code embeds the table names directly into the SQL string and passes `None` as parameters. This is a significant change. If the intention was to fix type errors, this might have introduced a bug. Actually, the `tables` parameter in the old code was used as parameters for `?` placeholders. The new code removes the `?` placeholders and uses string formatting. This is a change in how the query is constructed. If `tables` contains malicious input, this is now a SQL injection vulnerability.",
+        "evidence": "        if tables_list:\n            sql += ' where \"table\" in ({})'.format(\n                \", \".join(\"'{}'\".format(table) for table in tables_list)\n            )\n            tables_list = None\n        try:\n            return {r[0]: r[1] for r in self.execute(sql, tables_list).fetchall()}",
+        "agent": "test_reviewer",
+        "model": "gemini-3.1-flash-lite"
+      }
+    ],
+    "dropped": [
+      {
+        "draft": {
+          "file": "sqlite_utils/db.py",
+          "line_start": 812,
+          "line_end": 814,
+          "category": "sql_injection",
+          "severity": "medium",
+          "confidence": 0.8,
+          "title": "Potential SQL injection in cached_counts table filtering",
+          "explanation": "The `cached_counts` method in `sqlite_utils/db.py` constructs a SQL query by manually formatting table names into the query string. While it uses single quotes to wrap the table names, this is not a robust way to prevent SQL injection if the table names are not properly escaped or validated. If a table name contains a single quote, it could break out of the string literal and potentially lead to SQL injection. Although `sqlite_utils` generally expects table names to be valid identifiers, relying on manual string formatting instead of parameterized queries is a security risk.",
+          "evidence": "        if tables_list:\n            sql += ' where \"table\" in ({})'.format(\n                \", \".join(\"'{}'\".format(table) for table in tables_list)\n            )\n            tables_list = None",
+          "agent": "security_reviewer",
+          "model": "gemini-3.1-flash-lite",
+          "finding_id": "security_reviewer#1",
+          "duplicate_of": "security_reviewer/sub2#1"
+        },
+        "reason": "duplicate",
+        "detail": "[security_reviewer] security_reviewer#1 duplicates security_reviewer/sub2#1 (sqlite_utils/db.py:812-814, sql_injection, confidence 0.8), which is kept"
+      }
+    ],
+    "summary": "The pull request refactors database access patterns and adds type annotations to improve type safety. The reviewers identified a critical issue in `sqlite_utils/db.py` where manual SQL construction for table filtering introduced a potential SQL injection vulnerability and incorrect query logic. The changes were otherwise focused on improving type checker compliance and robustness.",
     "model_id": "gemini-3.1-flash-lite",
     "prompt_version": "4eda79561a8c",
     "limits": {
@@ -19,49 +81,1749 @@
     },
     "evaluation": true,
     "item_id": "item_014",
-    "model_calls": 0,
-    "tool_calls": 0,
-    "tool_calls_by_tool": {},
-    "input_tokens": 0,
-    "output_tokens": 0,
-    "duration_s": 292.391,
-    "wait_s": 285.0,
-    "net_duration_s": 7.391,
+    "model_calls": 131,
+    "tool_calls": 112,
+    "tool_calls_by_tool": {
+      "call_bug_reviewer": 1,
+      "call_security_reviewer": 1,
+      "call_test_reviewer": 1,
+      "list_changed_files": 19,
+      "read_diff": 54,
+      "read_file": 25,
+      "run_tests": 5,
+      "search_code": 6
+    },
+    "input_tokens": 926067,
+    "output_tokens": 5794,
+    "duration_s": 2280.828,
+    "wait_s": 1130.983,
+    "net_duration_s": 1434.828,
     "waits_by_reason": {
-      "retry_server": 285.0
+      "rate_limiter": 185.983,
+      "retry_server": 945.0
     },
     "retries_by_reason": {
-      "retry_server": 6
+      "retry_server": 40
     },
-    "langsmith_run_id": "f0e328ab-f633-478b-b171-7cf409da83a7",
+    "langsmith_run_id": "8a481311-bfa5-4901-a737-4dbe952bca30",
     "attempts": [
       {
         "model": "gemini-3.1-flash-lite",
-        "langsmith_run_id": "f0e328ab-f633-478b-b171-7cf409da83a7",
-        "model_calls": 0,
-        "tool_calls": {},
-        "input_tokens": 0,
-        "output_tokens": 0,
-        "outcome": "GoogleAPIError: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}"
+        "langsmith_run_id": "8a481311-bfa5-4901-a737-4dbe952bca30",
+        "model_calls": 8,
+        "tool_calls": {
+          "call_bug_reviewer": 1,
+          "call_security_reviewer": 1,
+          "call_test_reviewer": 1,
+          "list_changed_files": 1,
+          "read_diff": 2,
+          "search_code": 1
+        },
+        "input_tokens": 65607,
+        "output_tokens": 465,
+        "outcome": "complete"
       }
     ],
     "transport": null,
     "transport_detail": null,
-    "children": [],
+    "children": [
+      {
+        "status": "complete",
+        "agent": "bug_reviewer",
+        "notes": [],
+        "error_class": null,
+        "error": null,
+        "limit": null,
+        "reset_at": null,
+        "findings": [
+          {
+            "file": "sqlite_utils/db.py",
+            "line_start": 810,
+            "line_end": 817,
+            "category": "other",
+            "severity": "medium",
+            "confidence": 1.0,
+            "title": "Unsafe and unnecessary manual SQL construction for table filtering",
+            "explanation": "The code constructs a SQL query with a `WHERE \"table\" IN (...)` clause by directly embedding table names into the SQL string (lines 812-814). It then sets `tables_list` to `None` (line 815) and passes `None` as the parameters to `self.execute` (line 817). While this avoids SQL injection if the table names are trusted, it is a poor practice compared to using parameterized queries (e.g., `WHERE \"table\" IN (?, ?, ?)`). More importantly, the logic is unnecessarily complex and potentially fragile. If `tables` is provided, the code correctly builds the SQL, but it should have used parameterized queries instead of string formatting.",
+            "evidence": "        tables_list = list(tables) if tables else None\n        if tables_list:\n            sql += ' where \"table\" in ({})'.format(\n                \", \".join(\"'{}'\".format(table) for table in tables_list)\n            )\n            tables_list = None\n        try:\n            return {r[0]: r[1] for r in self.execute(sql, tables_list).fetchall()}",
+            "agent": "bug_reviewer",
+            "model": "gemini-3.1-flash-lite"
+          }
+        ],
+        "dropped": [],
+        "summary": "The pull request refactors database access patterns to improve type safety and adds error handling for potential `None` values. The changes generally improve the robustness of the code. However, I identified a potential issue in `sqlite_utils/db.py` where table names are manually formatted into a SQL string instead of using parameterized queries, which is suboptimal and potentially risky.",
+        "model_id": "gemini-3.1-flash-lite",
+        "prompt_version": "5271f6cf460a",
+        "limits": {
+          "max_model_calls": 20,
+          "max_tool_calls": 30,
+          "max_run_tests_calls": null
+        },
+        "evaluation": true,
+        "item_id": "item_014",
+        "model_calls": 33,
+        "tool_calls": 27,
+        "tool_calls_by_tool": {
+          "list_changed_files": 6,
+          "read_diff": 13,
+          "read_file": 7,
+          "search_code": 1
+        },
+        "input_tokens": 204475,
+        "output_tokens": 1475,
+        "duration_s": 273.797,
+        "wait_s": 291.704,
+        "net_duration_s": 85.047,
+        "waits_by_reason": {
+          "rate_limiter": 21.704,
+          "retry_server": 270.0
+        },
+        "retries_by_reason": {
+          "retry_server": 14
+        },
+        "langsmith_run_id": "b2348f18-822d-4d60-887e-274e2ef5f698",
+        "attempts": [
+          {
+            "model": "gemini-3.1-flash-lite",
+            "langsmith_run_id": "b2348f18-822d-4d60-887e-274e2ef5f698",
+            "model_calls": 5,
+            "tool_calls": {
+              "list_changed_files": 1,
+              "read_diff": 2,
+              "read_file": 1
+            },
+            "input_tokens": 37543,
+            "output_tokens": 501,
+            "outcome": "complete"
+          }
+        ],
+        "transport": null,
+        "transport_detail": null,
+        "children": [
+          {
+            "status": "complete",
+            "agent": "bug_reviewer/sub1",
+            "notes": [],
+            "error_class": null,
+            "error": null,
+            "limit": null,
+            "reset_at": null,
+            "findings": [],
+            "dropped": [],
+            "summary": "The change in `docs/conf.py` adds a safety check for `pipe.stdout` before calling `.read()` on it, which correctly handles the case where `Popen` might return `None` for `stdout`. This is a robust fix for a potential `AttributeError`.",
+            "model_id": "gemini-3.1-flash-lite",
+            "prompt_version": "f0acaab6d8f7",
+            "limits": {
+              "max_model_calls": 15,
+              "max_tool_calls": 20,
+              "max_run_tests_calls": 1
+            },
+            "evaluation": true,
+            "item_id": "item_014",
+            "model_calls": 4,
+            "tool_calls": 3,
+            "tool_calls_by_tool": {
+              "list_changed_files": 1,
+              "read_diff": 1,
+              "read_file": 1
+            },
+            "input_tokens": 16532,
+            "output_tokens": 127,
+            "duration_s": 115.359,
+            "wait_s": 64.235,
+            "net_duration_s": 51.124,
+            "waits_by_reason": {
+              "rate_limiter": 4.235,
+              "retry_server": 60.0
+            },
+            "retries_by_reason": {
+              "retry_server": 3
+            },
+            "langsmith_run_id": "c1c34200-97af-4d07-b175-a2e22fa3b5e8",
+            "attempts": [
+              {
+                "model": "gemini-3.1-flash-lite",
+                "langsmith_run_id": "c1c34200-97af-4d07-b175-a2e22fa3b5e8",
+                "model_calls": 4,
+                "tool_calls": {
+                  "list_changed_files": 1,
+                  "read_diff": 1,
+                  "read_file": 1
+                },
+                "input_tokens": 16532,
+                "output_tokens": 127,
+                "outcome": "complete"
+              }
+            ],
+            "transport": null,
+            "transport_detail": null,
+            "children": [],
+            "spawn": null,
+            "own_model_calls": 0,
+            "own_tool_calls": 0,
+            "own_tool_calls_by_tool": {},
+            "own_input_tokens": 0,
+            "own_output_tokens": 0,
+            "wait_s_sum": 0.0,
+            "wait_s_wall": 0.0
+          },
+          {
+            "status": "complete",
+            "agent": "bug_reviewer/sub2",
+            "notes": [],
+            "error_class": null,
+            "error": null,
+            "limit": null,
+            "reset_at": null,
+            "findings": [],
+            "dropped": [],
+            "summary": "The pull request refactors database access patterns by replacing `db[table]` with `db.table(table)` in several CLI commands to improve type safety and disambiguate between tables and views. It also adds necessary error handling for potential `None` values (e.g., `sniff_buffer`, `find_spatialite()`, `cursor.fetchone()`) and updates type annotations to satisfy type checkers. The changes appear logically sound and correctly handle the edge cases introduced by the refactoring.",
+            "model_id": "gemini-3.1-flash-lite",
+            "prompt_version": "479896b78e96",
+            "limits": {
+              "max_model_calls": 15,
+              "max_tool_calls": 20,
+              "max_run_tests_calls": 1
+            },
+            "evaluation": true,
+            "item_id": "item_014",
+            "model_calls": 8,
+            "tool_calls": 7,
+            "tool_calls_by_tool": {
+              "list_changed_files": 1,
+              "read_diff": 3,
+              "read_file": 2,
+              "search_code": 1
+            },
+            "input_tokens": 76827,
+            "output_tokens": 284,
+            "duration_s": 118.969,
+            "wait_s": 60.0,
+            "net_duration_s": 58.969,
+            "waits_by_reason": {
+              "retry_server": 60.0
+            },
+            "retries_by_reason": {
+              "retry_server": 3
+            },
+            "langsmith_run_id": "2a65183b-4e5b-45b0-ad18-9119e4fa423e",
+            "attempts": [
+              {
+                "model": "gemini-3.1-flash-lite",
+                "langsmith_run_id": "2a65183b-4e5b-45b0-ad18-9119e4fa423e",
+                "model_calls": 8,
+                "tool_calls": {
+                  "list_changed_files": 1,
+                  "read_diff": 3,
+                  "read_file": 2,
+                  "search_code": 1
+                },
+                "input_tokens": 76827,
+                "output_tokens": 284,
+                "outcome": "complete"
+              }
+            ],
+            "transport": null,
+            "transport_detail": null,
+            "children": [],
+            "spawn": null,
+            "own_model_calls": 0,
+            "own_tool_calls": 0,
+            "own_tool_calls_by_tool": {},
+            "own_input_tokens": 0,
+            "own_output_tokens": 0,
+            "wait_s_sum": 0.0,
+            "wait_s_wall": 0.0
+          },
+          {
+            "status": "complete",
+            "agent": "bug_reviewer/sub3",
+            "notes": [],
+            "error_class": null,
+            "error": null,
+            "limit": null,
+            "reset_at": null,
+            "findings": [],
+            "dropped": [],
+            "summary": "The changes in `sqlite_utils/utils.py` consist of adding `type: ignore[import-not-found]` comments to optional imports of `pysqlite3` and `sqlean`. These changes are purely for type checking and do not affect the runtime logic or behavior of the code. The logic remains correct and handles the optional imports as before.",
+            "model_id": "gemini-3.1-flash-lite",
+            "prompt_version": "de8936cb5028",
+            "limits": {
+              "max_model_calls": 15,
+              "max_tool_calls": 20,
+              "max_run_tests_calls": 1
+            },
+            "evaluation": true,
+            "item_id": "item_014",
+            "model_calls": 4,
+            "tool_calls": 3,
+            "tool_calls_by_tool": {
+              "list_changed_files": 1,
+              "read_diff": 1,
+              "read_file": 1
+            },
+            "input_tokens": 18776,
+            "output_tokens": 148,
+            "duration_s": 52.906,
+            "wait_s": 27.328,
+            "net_duration_s": 25.578,
+            "waits_by_reason": {
+              "rate_limiter": 12.328,
+              "retry_server": 15.0
+            },
+            "retries_by_reason": {
+              "retry_server": 1
+            },
+            "langsmith_run_id": "cc4a1e86-0576-44bc-8b21-48f487ea91aa",
+            "attempts": [
+              {
+                "model": "gemini-3.1-flash-lite",
+                "langsmith_run_id": "cc4a1e86-0576-44bc-8b21-48f487ea91aa",
+                "model_calls": 4,
+                "tool_calls": {
+                  "list_changed_files": 1,
+                  "read_diff": 1,
+                  "read_file": 1
+                },
+                "input_tokens": 18776,
+                "output_tokens": 148,
+                "outcome": "complete"
+              }
+            ],
+            "transport": null,
+            "transport_detail": null,
+            "children": [],
+            "spawn": null,
+            "own_model_calls": 0,
+            "own_tool_calls": 0,
+            "own_tool_calls_by_tool": {},
+            "own_input_tokens": 0,
+            "own_output_tokens": 0,
+            "wait_s_sum": 0.0,
+            "wait_s_wall": 0.0
+          },
+          {
+            "status": "complete",
+            "agent": "bug_reviewer/sub4",
+            "notes": [],
+            "error_class": null,
+            "error": null,
+            "limit": null,
+            "reset_at": null,
+            "findings": [],
+            "dropped": [],
+            "summary": "The changes in the test files primarily involve adding type ignore comments to satisfy type checkers, and updating test inputs to match expected types (e.g., passing \"2\" instead of 2 to CLI commands). These changes are consistent with the goal of enforcing type safety and do not introduce logic defects. The refactoring of database access patterns in the main package is not part of the assigned files, but the test changes correctly adapt to the updated CLI interface.",
+            "model_id": "gemini-3.1-flash-lite",
+            "prompt_version": "eb60646904eb",
+            "limits": {
+              "max_model_calls": 15,
+              "max_tool_calls": 20,
+              "max_run_tests_calls": 1
+            },
+            "evaluation": true,
+            "item_id": "item_014",
+            "model_calls": 6,
+            "tool_calls": 5,
+            "tool_calls_by_tool": {
+              "list_changed_files": 1,
+              "read_diff": 3,
+              "read_file": 1
+            },
+            "input_tokens": 28474,
+            "output_tokens": 213,
+            "duration_s": 199.063,
+            "wait_s": 80.141,
+            "net_duration_s": 118.922,
+            "waits_by_reason": {
+              "rate_limiter": 5.141,
+              "retry_server": 75.0
+            },
+            "retries_by_reason": {
+              "retry_server": 4
+            },
+            "langsmith_run_id": "8e479226-6ba1-485f-8892-5b412a00d869",
+            "attempts": [
+              {
+                "model": "gemini-3.1-flash-lite",
+                "langsmith_run_id": "8e479226-6ba1-485f-8892-5b412a00d869",
+                "model_calls": 6,
+                "tool_calls": {
+                  "list_changed_files": 1,
+                  "read_diff": 3,
+                  "read_file": 1
+                },
+                "input_tokens": 28474,
+                "output_tokens": 213,
+                "outcome": "complete"
+              }
+            ],
+            "transport": null,
+            "transport_detail": null,
+            "children": [],
+            "spawn": null,
+            "own_model_calls": 0,
+            "own_tool_calls": 0,
+            "own_tool_calls_by_tool": {},
+            "own_input_tokens": 0,
+            "own_output_tokens": 0,
+            "wait_s_sum": 0.0,
+            "wait_s_wall": 0.0
+          },
+          {
+            "status": "complete",
+            "agent": "bug_reviewer/sub5",
+            "notes": [],
+            "error_class": null,
+            "error": null,
+            "limit": null,
+            "reset_at": null,
+            "findings": [],
+            "dropped": [],
+            "summary": "The changes in the assigned test files (`tests/test_fts.py`, `tests/test_gis.py`, `tests/test_rows_from_file.py`) are primarily focused on satisfying type checkers by adding `# type: ignore` comments or adjusting arguments to match expected types. These changes do not introduce logic defects and appear to be correct in the context of the test suite.",
+            "model_id": "gemini-3.1-flash-lite",
+            "prompt_version": "b61bda8e7d0e",
+            "limits": {
+              "max_model_calls": 15,
+              "max_tool_calls": 20,
+              "max_run_tests_calls": 1
+            },
+            "evaluation": true,
+            "item_id": "item_014",
+            "model_calls": 6,
+            "tool_calls": 5,
+            "tool_calls_by_tool": {
+              "list_changed_files": 1,
+              "read_diff": 3,
+              "read_file": 1
+            },
+            "input_tokens": 26323,
+            "output_tokens": 202,
+            "duration_s": 90.594,
+            "wait_s": 60.0,
+            "net_duration_s": 30.594,
+            "waits_by_reason": {
+              "retry_server": 60.0
+            },
+            "retries_by_reason": {
+              "retry_server": 3
+            },
+            "langsmith_run_id": "e6444128-4e64-4f5f-b17f-deead49cb569",
+            "attempts": [
+              {
+                "model": "gemini-3.1-flash-lite",
+                "langsmith_run_id": "e6444128-4e64-4f5f-b17f-deead49cb569",
+                "model_calls": 6,
+                "tool_calls": {
+                  "list_changed_files": 1,
+                  "read_diff": 3,
+                  "read_file": 1
+                },
+                "input_tokens": 26323,
+                "output_tokens": 202,
+                "outcome": "complete"
+              }
+            ],
+            "transport": null,
+            "transport_detail": null,
+            "children": [],
+            "spawn": null,
+            "own_model_calls": 0,
+            "own_tool_calls": 0,
+            "own_tool_calls_by_tool": {},
+            "own_input_tokens": 0,
+            "own_output_tokens": 0,
+            "wait_s_sum": 0.0,
+            "wait_s_wall": 0.0
+          }
+        ],
+        "spawn": {
+          "enabled": true,
+          "spawned": true,
+          "triggers": [
+            "files"
+          ],
+          "py_files": 11,
+          "estimated_tokens": 7880,
+          "min_py_files": 4,
+          "max_specialist_prompt_tokens": 30000,
+          "area": [
+            "docs/conf.py",
+            "sqlite_utils/cli.py",
+            "sqlite_utils/db.py",
+            "sqlite_utils/plugins.py",
+            "sqlite_utils/utils.py",
+            "tests/conftest.py",
+            "tests/test_cli_convert.py",
+            "tests/test_cli_memory.py",
+            "tests/test_fts.py",
+            "tests/test_gis.py",
+            "tests/test_rows_from_file.py"
+          ],
+          "batches": [
+            {
+              "index": 1,
+              "agent": "bug_reviewer/sub1",
+              "files": [
+                "docs/conf.py"
+              ],
+              "estimated_tokens": 176,
+              "over_budget": false
+            },
+            {
+              "index": 2,
+              "agent": "bug_reviewer/sub2",
+              "files": [
+                "sqlite_utils/cli.py",
+                "sqlite_utils/db.py",
+                "sqlite_utils/plugins.py"
+              ],
+              "estimated_tokens": 5971,
+              "over_budget": false
+            },
+            {
+              "index": 3,
+              "agent": "bug_reviewer/sub3",
+              "files": [
+                "sqlite_utils/utils.py"
+              ],
+              "estimated_tokens": 334,
+              "over_budget": false
+            },
+            {
+              "index": 4,
+              "agent": "bug_reviewer/sub4",
+              "files": [
+                "tests/conftest.py",
+                "tests/test_cli_convert.py",
+                "tests/test_cli_memory.py"
+              ],
+              "estimated_tokens": 727,
+              "over_budget": false
+            },
+            {
+              "index": 5,
+              "agent": "bug_reviewer/sub5",
+              "files": [
+                "tests/test_fts.py",
+                "tests/test_gis.py",
+                "tests/test_rows_from_file.py"
+              ],
+              "estimated_tokens": 672,
+              "over_budget": false
+            }
+          ],
+          "file_limit_used": 3,
+          "budget_exceeded": false,
+          "token_budget_ignored": false,
+          "max_concurrency": 3,
+          "fan_out": {
+            "wall_s": 251.969,
+            "wait_s_wall": 188.75,
+            "wait_s_sum": 291.704,
+            "net_s": 63.219,
+            "timings": [
+              {
+                "agent": "bug_reviewer/sub1",
+                "start_s": 0.0,
+                "end_s": 115.359,
+                "status": "complete"
+              },
+              {
+                "agent": "bug_reviewer/sub2",
+                "start_s": 0.0,
+                "end_s": 118.969,
+                "status": "complete"
+              },
+              {
+                "agent": "bug_reviewer/sub3",
+                "start_s": 0.0,
+                "end_s": 52.906,
+                "status": "complete"
+              },
+              {
+                "agent": "bug_reviewer/sub4",
+                "start_s": 52.906,
+                "end_s": 251.969,
+                "status": "complete"
+              },
+              {
+                "agent": "bug_reviewer/sub5",
+                "start_s": 115.359,
+                "end_s": 205.953,
+                "status": "complete"
+              }
+            ]
+          },
+          "cross_file": {
+            "status": "complete",
+            "duration_s": 21.828,
+            "wait_s": 0.0,
+            "net_duration_s": 21.828,
+            "model_calls": 5
+          }
+        },
+        "own_model_calls": 5,
+        "own_tool_calls": 4,
+        "own_tool_calls_by_tool": {
+          "list_changed_files": 1,
+          "read_diff": 2,
+          "read_file": 1
+        },
+        "own_input_tokens": 37543,
+        "own_output_tokens": 501,
+        "wait_s_sum": 291.704,
+        "wait_s_wall": 188.75
+      },
+      {
+        "status": "complete",
+        "agent": "security_reviewer",
+        "notes": [],
+        "error_class": null,
+        "error": null,
+        "limit": null,
+        "reset_at": null,
+        "findings": [
+          {
+            "file": "sqlite_utils/db.py",
+            "line_start": 812,
+            "line_end": 814,
+            "category": "sql_injection",
+            "severity": "medium",
+            "confidence": 0.8,
+            "title": "Potential SQL injection in cached_counts table filtering",
+            "explanation": "The code constructs a SQL query by formatting table names directly into the string. While the table names are quoted, this is still a manual construction that could be vulnerable if the table names are not properly sanitized or if the quoting mechanism is bypassed. It is safer to use parameterized queries for all user-provided values.",
+            "evidence": "        if tables_list:\n            sql += ' where \"table\" in ({})'.format(\n                \", \".join(\"'{}'\".format(table) for table in tables_list)\n            )",
+            "agent": "security_reviewer/sub2",
+            "model": "gemini-3.1-flash-lite"
+          }
+        ],
+        "dropped": [
+          {
+            "draft": {
+              "file": "sqlite_utils/db.py",
+              "line_start": 812,
+              "line_end": 814,
+              "category": "sql_injection",
+              "severity": "medium",
+              "confidence": 0.8,
+              "title": "Potential SQL injection in cached_counts table filtering",
+              "explanation": "The `cached_counts` method in `sqlite_utils/db.py` constructs a SQL query by manually formatting table names into the query string. While it uses single quotes to wrap the table names, this is not a robust way to prevent SQL injection if the table names are not properly escaped or validated. If a table name contains a single quote, it could break out of the string literal and potentially lead to SQL injection. Although `sqlite_utils` generally expects table names to be valid identifiers, relying on manual string formatting instead of parameterized queries is a security risk.",
+              "evidence": "        if tables_list:\n            sql += ' where \"table\" in ({})'.format(\n                \", \".join(\"'{}'\".format(table) for table in tables_list)\n            )\n            tables_list = None",
+              "agent": "security_reviewer",
+              "model": "gemini-3.1-flash-lite",
+              "finding_id": "security_reviewer#1",
+              "duplicate_of": "security_reviewer/sub2#1"
+            },
+            "reason": "duplicate",
+            "detail": "security_reviewer#1 duplicates security_reviewer/sub2#1 (sqlite_utils/db.py:812-814, sql_injection, confidence 0.8), which is kept"
+          }
+        ],
+        "summary": "The pull request primarily focuses on adding type annotations, fixing type warnings, and refactoring database interactions to use `db.table()` instead of `db[]`. It also improves error handling for SpatiaLite and Click exceptions. I identified a potential SQL injection risk in the `cached_counts` method where table names are manually formatted into a SQL query string.",
+        "model_id": "gemini-3.1-flash-lite",
+        "prompt_version": "d7612cacc2eb",
+        "limits": {
+          "max_model_calls": 15,
+          "max_tool_calls": 25,
+          "max_run_tests_calls": null
+        },
+        "evaluation": true,
+        "item_id": "item_014",
+        "model_calls": 27,
+        "tool_calls": 21,
+        "tool_calls_by_tool": {
+          "list_changed_files": 6,
+          "read_diff": 13,
+          "read_file": 2
+        },
+        "input_tokens": 141837,
+        "output_tokens": 1282,
+        "duration_s": 847.766,
+        "wait_s": 479.279,
+        "net_duration_s": 470.407,
+        "waits_by_reason": {
+          "rate_limiter": 164.279,
+          "retry_server": 315.0
+        },
+        "retries_by_reason": {
+          "retry_server": 10
+        },
+        "langsmith_run_id": null,
+        "attempts": [],
+        "transport": "local",
+        "transport_detail": null,
+        "children": [
+          {
+            "status": "complete",
+            "agent": "security_reviewer/sub1",
+            "notes": [],
+            "error_class": null,
+            "error": null,
+            "limit": null,
+            "reset_at": null,
+            "findings": [],
+            "dropped": [],
+            "summary": "The change in `docs/conf.py` adds a safety check to ensure `pipe.stdout` is not None before calling `.read()` on it, which is a correct fix for a potential `AttributeError`. This change does not introduce any security vulnerabilities.",
+            "model_id": "gemini-3.1-flash-lite",
+            "prompt_version": "908c82449969",
+            "limits": {
+              "max_model_calls": 15,
+              "max_tool_calls": 20,
+              "max_run_tests_calls": 1
+            },
+            "evaluation": true,
+            "item_id": null,
+            "model_calls": 3,
+            "tool_calls": 2,
+            "tool_calls_by_tool": {
+              "list_changed_files": 1,
+              "read_diff": 1
+            },
+            "input_tokens": 10653,
+            "output_tokens": 102,
+            "duration_s": 493.844,
+            "wait_s": 29.671,
+            "net_duration_s": 464.173,
+            "waits_by_reason": {
+              "rate_limiter": 29.671
+            },
+            "retries_by_reason": {},
+            "langsmith_run_id": "fe76f410-e8d6-4bd6-86cb-8a33f12b7af5",
+            "attempts": [
+              {
+                "model": "gemini-3.1-flash-lite",
+                "langsmith_run_id": "fe76f410-e8d6-4bd6-86cb-8a33f12b7af5",
+                "model_calls": 3,
+                "tool_calls": {
+                  "list_changed_files": 1,
+                  "read_diff": 1
+                },
+                "input_tokens": 10653,
+                "output_tokens": 102,
+                "outcome": "complete"
+              }
+            ],
+            "transport": null,
+            "transport_detail": null,
+            "children": [],
+            "spawn": null,
+            "own_model_calls": 0,
+            "own_tool_calls": 0,
+            "own_tool_calls_by_tool": {},
+            "own_input_tokens": 0,
+            "own_output_tokens": 0,
+            "wait_s_sum": 0.0,
+            "wait_s_wall": 0.0
+          },
+          {
+            "status": "complete",
+            "agent": "security_reviewer/sub2",
+            "notes": [],
+            "error_class": null,
+            "error": null,
+            "limit": null,
+            "reset_at": null,
+            "findings": [
+              {
+                "file": "sqlite_utils/db.py",
+                "line_start": 812,
+                "line_end": 814,
+                "category": "sql_injection",
+                "severity": "medium",
+                "confidence": 0.8,
+                "title": "Potential SQL injection in cached_counts table filtering",
+                "explanation": "The code constructs a SQL query by formatting table names directly into the string. While the table names are quoted, this is still a manual construction that could be vulnerable if the table names are not properly sanitized or if the quoting mechanism is bypassed. It is safer to use parameterized queries for all user-provided values.",
+                "evidence": "        if tables_list:\n            sql += ' where \"table\" in ({})'.format(\n                \", \".join(\"'{}'\".format(table) for table in tables_list)\n            )",
+                "agent": "security_reviewer/sub2",
+                "model": "gemini-3.1-flash-lite"
+              }
+            ],
+            "dropped": [],
+            "summary": "The pull request introduces type annotations, fixes type warnings, and refactors some database interactions to use `db.table()` instead of `db[]`. It also improves error handling for SpatiaLite and Click exceptions. I identified a potential SQL injection risk in the `cached_counts` method where table names are manually formatted into a SQL query string.",
+            "model_id": "gemini-3.1-flash-lite",
+            "prompt_version": "d04582502ee3",
+            "limits": {
+              "max_model_calls": 15,
+              "max_tool_calls": 20,
+              "max_run_tests_calls": 1
+            },
+            "evaluation": true,
+            "item_id": null,
+            "model_calls": 6,
+            "tool_calls": 5,
+            "tool_calls_by_tool": {
+              "list_changed_files": 1,
+              "read_diff": 3,
+              "read_file": 1
+            },
+            "input_tokens": 49004,
+            "output_tokens": 372,
+            "duration_s": 61.672,
+            "wait_s": 48.797,
+            "net_duration_s": 12.875,
+            "waits_by_reason": {
+              "rate_limiter": 48.797
+            },
+            "retries_by_reason": {},
+            "langsmith_run_id": "40d14e7d-92e8-45b1-b517-27376f72cd19",
+            "attempts": [
+              {
+                "model": "gemini-3.1-flash-lite",
+                "langsmith_run_id": "40d14e7d-92e8-45b1-b517-27376f72cd19",
+                "model_calls": 6,
+                "tool_calls": {
+                  "list_changed_files": 1,
+                  "read_diff": 3,
+                  "read_file": 1
+                },
+                "input_tokens": 49004,
+                "output_tokens": 372,
+                "outcome": "complete"
+              }
+            ],
+            "transport": null,
+            "transport_detail": null,
+            "children": [],
+            "spawn": null,
+            "own_model_calls": 0,
+            "own_tool_calls": 0,
+            "own_tool_calls_by_tool": {},
+            "own_input_tokens": 0,
+            "own_output_tokens": 0,
+            "wait_s_sum": 0.0,
+            "wait_s_wall": 0.0
+          },
+          {
+            "status": "complete",
+            "agent": "security_reviewer/sub3",
+            "notes": [],
+            "error_class": null,
+            "error": null,
+            "limit": null,
+            "reset_at": null,
+            "findings": [],
+            "dropped": [],
+            "summary": "The changes in `sqlite_utils/utils.py` are limited to adding `type: ignore` comments for optional dependencies (`pysqlite3`, `sqlean`) to satisfy type checkers. These changes do not introduce any security risks or functional changes to the database interaction logic.",
+            "model_id": "gemini-3.1-flash-lite",
+            "prompt_version": "4842bbf27135",
+            "limits": {
+              "max_model_calls": 15,
+              "max_tool_calls": 20,
+              "max_run_tests_calls": 1
+            },
+            "evaluation": true,
+            "item_id": null,
+            "model_calls": 4,
+            "tool_calls": 3,
+            "tool_calls_by_tool": {
+              "list_changed_files": 1,
+              "read_diff": 1,
+              "read_file": 1
+            },
+            "input_tokens": 19104,
+            "output_tokens": 131,
+            "duration_s": 60.578,
+            "wait_s": 47.89,
+            "net_duration_s": 12.688,
+            "waits_by_reason": {
+              "rate_limiter": 32.89,
+              "retry_server": 15.0
+            },
+            "retries_by_reason": {
+              "retry_server": 1
+            },
+            "langsmith_run_id": "fde3c0d9-fa2f-45d6-82dd-5023f23392f7",
+            "attempts": [
+              {
+                "model": "gemini-3.1-flash-lite",
+                "langsmith_run_id": "fde3c0d9-fa2f-45d6-82dd-5023f23392f7",
+                "model_calls": 4,
+                "tool_calls": {
+                  "list_changed_files": 1,
+                  "read_diff": 1,
+                  "read_file": 1
+                },
+                "input_tokens": 19104,
+                "output_tokens": 131,
+                "outcome": "complete"
+              }
+            ],
+            "transport": null,
+            "transport_detail": null,
+            "children": [],
+            "spawn": null,
+            "own_model_calls": 0,
+            "own_tool_calls": 0,
+            "own_tool_calls_by_tool": {},
+            "own_input_tokens": 0,
+            "own_output_tokens": 0,
+            "wait_s_sum": 0.0,
+            "wait_s_wall": 0.0
+          },
+          {
+            "status": "complete",
+            "agent": "security_reviewer/sub4",
+            "notes": [],
+            "error_class": null,
+            "error": null,
+            "limit": null,
+            "reset_at": null,
+            "findings": [],
+            "dropped": [],
+            "summary": "The changes in the assigned test files are primarily focused on adding type ignore comments to satisfy static type checkers and updating test inputs to match expected types (e.g., passing strings instead of integers to CLI commands). These changes do not introduce any security vulnerabilities.",
+            "model_id": "gemini-3.1-flash-lite",
+            "prompt_version": "ef1e05ad5375",
+            "limits": {
+              "max_model_calls": 15,
+              "max_tool_calls": 20,
+              "max_run_tests_calls": 1
+            },
+            "evaluation": true,
+            "item_id": null,
+            "model_calls": 5,
+            "tool_calls": 4,
+            "tool_calls_by_tool": {
+              "list_changed_files": 1,
+              "read_diff": 3
+            },
+            "input_tokens": 19583,
+            "output_tokens": 149,
+            "duration_s": 72.906,
+            "wait_s": 53.281,
+            "net_duration_s": 19.625,
+            "waits_by_reason": {
+              "rate_limiter": 23.281,
+              "retry_server": 30.0
+            },
+            "retries_by_reason": {
+              "retry_server": 2
+            },
+            "langsmith_run_id": "c4d47e05-7723-4996-bee7-85672a568d0b",
+            "attempts": [
+              {
+                "model": "gemini-3.1-flash-lite",
+                "langsmith_run_id": "c4d47e05-7723-4996-bee7-85672a568d0b",
+                "model_calls": 5,
+                "tool_calls": {
+                  "list_changed_files": 1,
+                  "read_diff": 3
+                },
+                "input_tokens": 19583,
+                "output_tokens": 149,
+                "outcome": "complete"
+              }
+            ],
+            "transport": null,
+            "transport_detail": null,
+            "children": [],
+            "spawn": null,
+            "own_model_calls": 0,
+            "own_tool_calls": 0,
+            "own_tool_calls_by_tool": {},
+            "own_input_tokens": 0,
+            "own_output_tokens": 0,
+            "wait_s_sum": 0.0,
+            "wait_s_wall": 0.0
+          },
+          {
+            "status": "complete",
+            "agent": "security_reviewer/sub5",
+            "notes": [],
+            "error_class": null,
+            "error": null,
+            "limit": null,
+            "reset_at": null,
+            "findings": [],
+            "dropped": [],
+            "summary": "The changes in the test files are primarily focused on satisfying type checkers (e.g., adding `type: ignore` comments, adjusting argument types to match expected signatures). These changes do not introduce security vulnerabilities in the test suite.",
+            "model_id": "gemini-3.1-flash-lite",
+            "prompt_version": "4bcfa1868633",
+            "limits": {
+              "max_model_calls": 15,
+              "max_tool_calls": 20,
+              "max_run_tests_calls": 1
+            },
+            "evaluation": true,
+            "item_id": null,
+            "model_calls": 5,
+            "tool_calls": 4,
+            "tool_calls_by_tool": {
+              "list_changed_files": 1,
+              "read_diff": 3
+            },
+            "input_tokens": 19276,
+            "output_tokens": 145,
+            "duration_s": 34.844,
+            "wait_s": 29.64,
+            "net_duration_s": 5.204,
+            "waits_by_reason": {
+              "rate_limiter": 29.64
+            },
+            "retries_by_reason": {},
+            "langsmith_run_id": "37afd970-49af-41b7-9103-32c7f6e604c6",
+            "attempts": [
+              {
+                "model": "gemini-3.1-flash-lite",
+                "langsmith_run_id": "37afd970-49af-41b7-9103-32c7f6e604c6",
+                "model_calls": 5,
+                "tool_calls": {
+                  "list_changed_files": 1,
+                  "read_diff": 3
+                },
+                "input_tokens": 19276,
+                "output_tokens": 145,
+                "outcome": "complete"
+              }
+            ],
+            "transport": null,
+            "transport_detail": null,
+            "children": [],
+            "spawn": null,
+            "own_model_calls": 0,
+            "own_tool_calls": 0,
+            "own_tool_calls_by_tool": {},
+            "own_input_tokens": 0,
+            "own_output_tokens": 0,
+            "wait_s_sum": 0.0,
+            "wait_s_wall": 0.0
+          }
+        ],
+        "spawn": {
+          "enabled": true,
+          "spawned": true,
+          "triggers": [
+            "files"
+          ],
+          "py_files": 11,
+          "estimated_tokens": 7880,
+          "min_py_files": 4,
+          "max_specialist_prompt_tokens": 30000,
+          "area": [
+            "docs/conf.py",
+            "sqlite_utils/cli.py",
+            "sqlite_utils/db.py",
+            "sqlite_utils/plugins.py",
+            "sqlite_utils/utils.py",
+            "tests/conftest.py",
+            "tests/test_cli_convert.py",
+            "tests/test_cli_memory.py",
+            "tests/test_fts.py",
+            "tests/test_gis.py",
+            "tests/test_rows_from_file.py"
+          ],
+          "batches": [
+            {
+              "index": 1,
+              "agent": "security_reviewer/sub1",
+              "files": [
+                "docs/conf.py"
+              ],
+              "estimated_tokens": 176,
+              "over_budget": false
+            },
+            {
+              "index": 2,
+              "agent": "security_reviewer/sub2",
+              "files": [
+                "sqlite_utils/cli.py",
+                "sqlite_utils/db.py",
+                "sqlite_utils/plugins.py"
+              ],
+              "estimated_tokens": 5971,
+              "over_budget": false
+            },
+            {
+              "index": 3,
+              "agent": "security_reviewer/sub3",
+              "files": [
+                "sqlite_utils/utils.py"
+              ],
+              "estimated_tokens": 334,
+              "over_budget": false
+            },
+            {
+              "index": 4,
+              "agent": "security_reviewer/sub4",
+              "files": [
+                "tests/conftest.py",
+                "tests/test_cli_convert.py",
+                "tests/test_cli_memory.py"
+              ],
+              "estimated_tokens": 727,
+              "over_budget": false
+            },
+            {
+              "index": 5,
+              "agent": "security_reviewer/sub5",
+              "files": [
+                "tests/test_fts.py",
+                "tests/test_gis.py",
+                "tests/test_rows_from_file.py"
+              ],
+              "estimated_tokens": 672,
+              "over_budget": false
+            }
+          ],
+          "file_limit_used": 3,
+          "budget_exceeded": false,
+          "token_budget_ignored": false,
+          "max_concurrency": 3,
+          "fan_out": {
+            "wall_s": 493.844,
+            "wait_s_wall": 107.359,
+            "wait_s_sum": 209.279,
+            "net_s": 386.485,
+            "timings": [
+              {
+                "agent": "security_reviewer/sub1",
+                "start_s": 0.0,
+                "end_s": 493.844,
+                "status": "complete"
+              },
+              {
+                "agent": "security_reviewer/sub2",
+                "start_s": 0.0,
+                "end_s": 61.672,
+                "status": "complete"
+              },
+              {
+                "agent": "security_reviewer/sub3",
+                "start_s": 0.0,
+                "end_s": 60.578,
+                "status": "complete"
+              },
+              {
+                "agent": "security_reviewer/sub4",
+                "start_s": 60.578,
+                "end_s": 133.484,
+                "status": "complete"
+              },
+              {
+                "agent": "security_reviewer/sub5",
+                "start_s": 61.672,
+                "end_s": 96.516,
+                "status": "complete"
+              }
+            ]
+          },
+          "cross_file": {
+            "status": "complete",
+            "duration_s": 353.922,
+            "wait_s": 270.0,
+            "net_duration_s": 83.922,
+            "model_calls": 4
+          }
+        },
+        "own_model_calls": 4,
+        "own_tool_calls": 3,
+        "own_tool_calls_by_tool": {
+          "list_changed_files": 1,
+          "read_diff": 2
+        },
+        "own_input_tokens": 24217,
+        "own_output_tokens": 383,
+        "wait_s_sum": 479.279,
+        "wait_s_wall": 377.359
+      },
+      {
+        "status": "partial",
+        "agent": "test_reviewer",
+        "notes": [
+          "test_reviewer/sub2 ended limit_reached; its findings are kept"
+        ],
+        "error_class": null,
+        "error": null,
+        "limit": null,
+        "reset_at": null,
+        "findings": [
+          {
+            "file": "sqlite_utils/db.py",
+            "line_start": 810,
+            "line_end": 817,
+            "category": "wrong_comparison",
+            "severity": "high",
+            "confidence": 1.0,
+            "title": "Incorrect SQL query construction and potential SQL injection",
+            "explanation": "The code sets `tables_list` to `None` inside the `if tables_list:` block, and then passes `tables_list` (which is now `None`) to `self.execute(sql, tables_list)`. This means the `where` clause added to the SQL is never actually parameterized or used correctly, and the `execute` call will not receive the parameters it expects if the SQL had placeholders (though here it seems to be using string formatting for the values, which is also a potential issue, but the immediate bug is passing `None` as parameters when the SQL might expect them). Actually, looking closer, the SQL is built with string formatting, so it doesn't have `?` placeholders, but passing `None` to `execute` is fine. However, the logic is confusing and likely incorrect if `tables` was provided. Wait, if `tables` was provided, `tables_list` is not None, the `if` block runs, `sql` is updated, `tables_list` becomes `None`, and then `execute(sql, None)` is called. This seems to work for the SQL string, but it's very strange. Wait, the previous code was `self.execute(sql, tables)`. The new code is `self.execute(sql, tables_list)`. This is definitely a change in behavior. If `tables` was provided, the old code passed it as parameters. The new code embeds the table names directly into the SQL string and passes `None` as parameters. This is a significant change. If the intention was to fix type errors, this might have introduced a bug. Actually, the `tables` parameter in the old code was used as parameters for `?` placeholders. The new code removes the `?` placeholders and uses string formatting. This is a change in how the query is constructed. If `tables` contains malicious input, this is now a SQL injection vulnerability.",
+            "evidence": "        if tables_list:\n            sql += ' where \"table\" in ({})'.format(\n                \", \".join(\"'{}'\".format(table) for table in tables_list)\n            )\n            tables_list = None\n        try:\n            return {r[0]: r[1] for r in self.execute(sql, tables_list).fetchall()}",
+            "agent": "test_reviewer",
+            "model": "gemini-3.1-flash-lite"
+          }
+        ],
+        "dropped": [],
+        "summary": "The pull request adds type annotations and fixes type warnings across the codebase. It also includes a change to `Database.table_counts` that modifies how SQL queries are constructed, which appears to be incorrect and potentially introduces a SQL injection vulnerability. The tests remain effective and continue to cover the intended functionality.",
+        "model_id": "gemini-3.1-flash-lite",
+        "prompt_version": "2c7eaba3d288",
+        "limits": {
+          "max_model_calls": 20,
+          "max_tool_calls": 30,
+          "max_run_tests_calls": 3
+        },
+        "evaluation": true,
+        "item_id": "item_014",
+        "model_calls": 63,
+        "tool_calls": 57,
+        "tool_calls_by_tool": {
+          "list_changed_files": 6,
+          "read_diff": 26,
+          "read_file": 16,
+          "run_tests": 5,
+          "search_code": 4
+        },
+        "input_tokens": 514148,
+        "output_tokens": 2572,
+        "duration_s": 1041.125,
+        "wait_s": 330.0,
+        "net_duration_s": 791.234,
+        "waits_by_reason": {
+          "retry_server": 330.0
+        },
+        "retries_by_reason": {
+          "retry_server": 14
+        },
+        "langsmith_run_id": "13c43128-7f81-4667-aac4-f2825bdd5d6e",
+        "attempts": [
+          {
+            "model": "gemini-3.1-flash-lite",
+            "langsmith_run_id": "13c43128-7f81-4667-aac4-f2825bdd5d6e",
+            "model_calls": 13,
+            "tool_calls": {
+              "list_changed_files": 1,
+              "read_diff": 5,
+              "read_file": 4,
+              "run_tests": 1,
+              "search_code": 1
+            },
+            "input_tokens": 128235,
+            "output_tokens": 967,
+            "outcome": "complete"
+          }
+        ],
+        "transport": null,
+        "transport_detail": null,
+        "children": [
+          {
+            "status": "complete",
+            "agent": "test_reviewer/sub1",
+            "notes": [],
+            "error_class": null,
+            "error": null,
+            "limit": null,
+            "reset_at": null,
+            "findings": [],
+            "dropped": [],
+            "summary": "The pull request updates `docs/conf.py` to safely handle the case where `pipe.stdout` might be `None` when executing a shell command to retrieve the git version. This change correctly addresses a potential `AttributeError` and ensures the documentation build process is more robust. No defects were found in this file.",
+            "model_id": "gemini-3.1-flash-lite",
+            "prompt_version": "efceb16311df",
+            "limits": {
+              "max_model_calls": 15,
+              "max_tool_calls": 20,
+              "max_run_tests_calls": 1
+            },
+            "evaluation": true,
+            "item_id": "item_014",
+            "model_calls": 4,
+            "tool_calls": 3,
+            "tool_calls_by_tool": {
+              "list_changed_files": 1,
+              "read_diff": 1,
+              "read_file": 1
+            },
+            "input_tokens": 17932,
+            "output_tokens": 135,
+            "duration_s": 271.828,
+            "wait_s": 195.0,
+            "net_duration_s": 76.828,
+            "waits_by_reason": {
+              "retry_server": 195.0
+            },
+            "retries_by_reason": {
+              "retry_server": 6
+            },
+            "langsmith_run_id": "65f1c6f2-aaa7-403b-a3e5-6a467a942905",
+            "attempts": [
+              {
+                "model": "gemini-3.1-flash-lite",
+                "langsmith_run_id": "65f1c6f2-aaa7-403b-a3e5-6a467a942905",
+                "model_calls": 4,
+                "tool_calls": {
+                  "list_changed_files": 1,
+                  "read_diff": 1,
+                  "read_file": 1
+                },
+                "input_tokens": 17932,
+                "output_tokens": 135,
+                "outcome": "complete"
+              }
+            ],
+            "transport": null,
+            "transport_detail": null,
+            "children": [],
+            "spawn": null,
+            "own_model_calls": 0,
+            "own_tool_calls": 0,
+            "own_tool_calls_by_tool": {},
+            "own_input_tokens": 0,
+            "own_output_tokens": 0,
+            "wait_s_sum": 0.0,
+            "wait_s_wall": 0.0
+          },
+          {
+            "status": "limit_reached",
+            "agent": "test_reviewer/sub2",
+            "notes": [],
+            "error_class": null,
+            "error": null,
+            "limit": "max_model_calls",
+            "reset_at": null,
+            "findings": [],
+            "dropped": [],
+            "summary": null,
+            "model_id": "gemini-3.1-flash-lite",
+            "prompt_version": "bb544259b815",
+            "limits": {
+              "max_model_calls": 15,
+              "max_tool_calls": 20,
+              "max_run_tests_calls": 1
+            },
+            "evaluation": true,
+            "item_id": "item_014",
+            "model_calls": 15,
+            "tool_calls": 15,
+            "tool_calls_by_tool": {
+              "list_changed_files": 1,
+              "read_diff": 7,
+              "read_file": 5,
+              "run_tests": 1,
+              "search_code": 1
+            },
+            "input_tokens": 154524,
+            "output_tokens": 457,
+            "duration_s": 830.063,
+            "wait_s": 30.0,
+            "net_duration_s": 800.063,
+            "waits_by_reason": {
+              "retry_server": 30.0
+            },
+            "retries_by_reason": {
+              "retry_server": 2
+            },
+            "langsmith_run_id": "91d0915d-2aad-48d7-811e-444215280912",
+            "attempts": [
+              {
+                "model": "gemini-3.1-flash-lite",
+                "langsmith_run_id": "91d0915d-2aad-48d7-811e-444215280912",
+                "model_calls": 15,
+                "tool_calls": {
+                  "list_changed_files": 1,
+                  "read_diff": 7,
+                  "read_file": 5,
+                  "run_tests": 1,
+                  "search_code": 1
+                },
+                "input_tokens": 154524,
+                "output_tokens": 457,
+                "outcome": "limit_reached"
+              }
+            ],
+            "transport": null,
+            "transport_detail": null,
+            "children": [],
+            "spawn": null,
+            "own_model_calls": 0,
+            "own_tool_calls": 0,
+            "own_tool_calls_by_tool": {},
+            "own_input_tokens": 0,
+            "own_output_tokens": 0,
+            "wait_s_sum": 0.0,
+            "wait_s_wall": 0.0
+          },
+          {
+            "status": "complete",
+            "agent": "test_reviewer/sub3",
+            "notes": [],
+            "error_class": null,
+            "error": null,
+            "limit": null,
+            "reset_at": null,
+            "findings": [],
+            "dropped": [],
+            "summary": "The pull request adds type annotations and fixes type warnings across the codebase, including in the `sqlite_utils` package and its test suite. The changes to the tests primarily involve adding `type: ignore` comments to satisfy type checkers and minor adjustments to test inputs to match expected types, which do not affect the validity of the tests. The tests remain effective and continue to cover the intended functionality.",
+            "model_id": "gemini-3.1-flash-lite",
+            "prompt_version": "de72cdb702e0",
+            "limits": {
+              "max_model_calls": 15,
+              "max_tool_calls": 20,
+              "max_run_tests_calls": 1
+            },
+            "evaluation": true,
+            "item_id": "item_014",
+            "model_calls": 14,
+            "tool_calls": 12,
+            "tool_calls_by_tool": {
+              "list_changed_files": 1,
+              "read_diff": 7,
+              "read_file": 2,
+              "run_tests": 1,
+              "search_code": 1
+            },
+            "input_tokens": 132332,
+            "output_tokens": 423,
+            "duration_s": 142.328,
+            "wait_s": 45.0,
+            "net_duration_s": 97.328,
+            "waits_by_reason": {
+              "retry_server": 45.0
+            },
+            "retries_by_reason": {
+              "retry_server": 3
+            },
+            "langsmith_run_id": "4e8388fd-856a-4653-af6c-9946dbff608f",
+            "attempts": [
+              {
+                "model": "gemini-3.1-flash-lite",
+                "langsmith_run_id": "4e8388fd-856a-4653-af6c-9946dbff608f",
+                "model_calls": 14,
+                "tool_calls": {
+                  "list_changed_files": 1,
+                  "read_diff": 7,
+                  "read_file": 2,
+                  "run_tests": 1,
+                  "search_code": 1
+                },
+                "input_tokens": 132332,
+                "output_tokens": 423,
+                "outcome": "complete"
+              }
+            ],
+            "transport": null,
+            "transport_detail": null,
+            "children": [],
+            "spawn": null,
+            "own_model_calls": 0,
+            "own_tool_calls": 0,
+            "own_tool_calls_by_tool": {},
+            "own_input_tokens": 0,
+            "own_output_tokens": 0,
+            "wait_s_sum": 0.0,
+            "wait_s_wall": 0.0
+          },
+          {
+            "status": "complete",
+            "agent": "test_reviewer/sub4",
+            "notes": [],
+            "error_class": null,
+            "error": null,
+            "limit": null,
+            "reset_at": null,
+            "findings": [],
+            "dropped": [],
+            "summary": "The pull request adds type annotations and fixes type warnings throughout the codebase, including in tests. The changes to `tests/conftest.py`, `tests/test_cli_convert.py`, and `tests/test_cli_memory.py` correctly maintain the existing test coverage while satisfying type checkers. The tests continue to pass and verify the expected behavior.",
+            "model_id": "gemini-3.1-flash-lite",
+            "prompt_version": "74b272a65651",
+            "limits": {
+              "max_model_calls": 15,
+              "max_tool_calls": 20,
+              "max_run_tests_calls": 1
+            },
+            "evaluation": true,
+            "item_id": "item_014",
+            "model_calls": 10,
+            "tool_calls": 9,
+            "tool_calls_by_tool": {
+              "list_changed_files": 1,
+              "read_diff": 3,
+              "read_file": 3,
+              "run_tests": 1,
+              "search_code": 1
+            },
+            "input_tokens": 47855,
+            "output_tokens": 360,
+            "duration_s": 294.265,
+            "wait_s": 45.0,
+            "net_duration_s": 249.265,
+            "waits_by_reason": {
+              "retry_server": 45.0
+            },
+            "retries_by_reason": {
+              "retry_server": 2
+            },
+            "langsmith_run_id": "b3a193d3-2975-4b21-9d9e-eef864449a72",
+            "attempts": [
+              {
+                "model": "gemini-3.1-flash-lite",
+                "langsmith_run_id": "b3a193d3-2975-4b21-9d9e-eef864449a72",
+                "model_calls": 10,
+                "tool_calls": {
+                  "list_changed_files": 1,
+                  "read_diff": 3,
+                  "read_file": 3,
+                  "run_tests": 1,
+                  "search_code": 1
+                },
+                "input_tokens": 47855,
+                "output_tokens": 360,
+                "outcome": "complete"
+              }
+            ],
+            "transport": null,
+            "transport_detail": null,
+            "children": [],
+            "spawn": null,
+            "own_model_calls": 0,
+            "own_tool_calls": 0,
+            "own_tool_calls_by_tool": {},
+            "own_input_tokens": 0,
+            "own_output_tokens": 0,
+            "wait_s_sum": 0.0,
+            "wait_s_wall": 0.0
+          },
+          {
+            "status": "complete",
+            "agent": "test_reviewer/sub5",
+            "notes": [],
+            "error_class": null,
+            "error": null,
+            "limit": null,
+            "reset_at": null,
+            "findings": [],
+            "dropped": [],
+            "summary": "The pull request adds type annotations and fixes type warnings across the codebase, including in tests. The changes to the tests, such as adding `type: ignore` comments and updating arguments to match expected types, do not affect the functional correctness of the tests. The tests continue to pass and maintain their coverage.",
+            "model_id": "gemini-3.1-flash-lite",
+            "prompt_version": "b4afcd4d397b",
+            "limits": {
+              "max_model_calls": 15,
+              "max_tool_calls": 20,
+              "max_run_tests_calls": 1
+            },
+            "evaluation": true,
+            "item_id": "item_014",
+            "model_calls": 7,
+            "tool_calls": 6,
+            "tool_calls_by_tool": {
+              "list_changed_files": 1,
+              "read_diff": 3,
+              "read_file": 1,
+              "run_tests": 1
+            },
+            "input_tokens": 33270,
+            "output_tokens": 230,
+            "duration_s": 86.875,
+            "wait_s": 15.0,
+            "net_duration_s": 71.875,
+            "waits_by_reason": {
+              "retry_server": 15.0
+            },
+            "retries_by_reason": {
+              "retry_server": 1
+            },
+            "langsmith_run_id": "a0063659-e394-46eb-9a9d-398ba99d172e",
+            "attempts": [
+              {
+                "model": "gemini-3.1-flash-lite",
+                "langsmith_run_id": "a0063659-e394-46eb-9a9d-398ba99d172e",
+                "model_calls": 7,
+                "tool_calls": {
+                  "list_changed_files": 1,
+                  "read_diff": 3,
+                  "read_file": 1,
+                  "run_tests": 1
+                },
+                "input_tokens": 33270,
+                "output_tokens": 230,
+                "outcome": "complete"
+              }
+            ],
+            "transport": null,
+            "transport_detail": null,
+            "children": [],
+            "spawn": null,
+            "own_model_calls": 0,
+            "own_tool_calls": 0,
+            "own_tool_calls_by_tool": {},
+            "own_input_tokens": 0,
+            "own_output_tokens": 0,
+            "wait_s_sum": 0.0,
+            "wait_s_wall": 0.0
+          }
+        ],
+        "spawn": {
+          "enabled": true,
+          "spawned": true,
+          "triggers": [
+            "files"
+          ],
+          "py_files": 11,
+          "estimated_tokens": 7880,
+          "min_py_files": 4,
+          "max_specialist_prompt_tokens": 30000,
+          "area": [
+            "docs/conf.py",
+            "sqlite_utils/cli.py",
+            "sqlite_utils/db.py",
+            "sqlite_utils/plugins.py",
+            "sqlite_utils/utils.py",
+            "tests/conftest.py",
+            "tests/test_cli_convert.py",
+            "tests/test_cli_memory.py",
+            "tests/test_fts.py",
+            "tests/test_gis.py",
+            "tests/test_rows_from_file.py"
+          ],
+          "batches": [
+            {
+              "index": 1,
+              "agent": "test_reviewer/sub1",
+              "files": [
+                "docs/conf.py"
+              ],
+              "estimated_tokens": 176,
+              "over_budget": false
+            },
+            {
+              "index": 2,
+              "agent": "test_reviewer/sub2",
+              "files": [
+                "sqlite_utils/cli.py",
+                "sqlite_utils/db.py",
+                "sqlite_utils/plugins.py"
+              ],
+              "estimated_tokens": 5971,
+              "over_budget": false
+            },
+            {
+              "index": 3,
+              "agent": "test_reviewer/sub3",
+              "files": [
+                "sqlite_utils/utils.py"
+              ],
+              "estimated_tokens": 334,
+              "over_budget": false
+            },
+            {
+              "index": 4,
+              "agent": "test_reviewer/sub4",
+              "files": [
+                "tests/conftest.py",
+                "tests/test_cli_convert.py",
+                "tests/test_cli_memory.py"
+              ],
+              "estimated_tokens": 727,
+              "over_budget": false
+            },
+            {
+              "index": 5,
+              "agent": "test_reviewer/sub5",
+              "files": [
+                "tests/test_fts.py",
+                "tests/test_gis.py",
+                "tests/test_rows_from_file.py"
+              ],
+              "estimated_tokens": 672,
+              "over_budget": false
+            }
+          ],
+          "file_limit_used": 3,
+          "budget_exceeded": false,
+          "token_budget_ignored": false,
+          "max_concurrency": 3,
+          "fan_out": {
+            "wall_s": 830.063,
+            "wait_s_wall": 249.891,
+            "wait_s_sum": 330.0,
+            "net_s": 580.172,
+            "timings": [
+              {
+                "agent": "test_reviewer/sub1",
+                "start_s": 0.0,
+                "end_s": 271.828,
+                "status": "complete"
+              },
+              {
+                "agent": "test_reviewer/sub2",
+                "start_s": 0.0,
+                "end_s": 830.063,
+                "status": "limit_reached"
+              },
+              {
+                "agent": "test_reviewer/sub3",
+                "start_s": 0.0,
+                "end_s": 142.328,
+                "status": "complete"
+              },
+              {
+                "agent": "test_reviewer/sub4",
+                "start_s": 142.344,
+                "end_s": 436.609,
+                "status": "complete"
+              },
+              {
+                "agent": "test_reviewer/sub5",
+                "start_s": 271.828,
+                "end_s": 358.703,
+                "status": "complete"
+              }
+            ]
+          },
+          "cross_file": {
+            "status": "complete",
+            "duration_s": 211.062,
+            "wait_s": 0.0,
+            "net_duration_s": 211.062,
+            "model_calls": 13
+          }
+        },
+        "own_model_calls": 13,
+        "own_tool_calls": 12,
+        "own_tool_calls_by_tool": {
+          "list_changed_files": 1,
+          "read_diff": 5,
+          "read_file": 4,
+          "run_tests": 1,
+          "search_code": 1
+        },
+        "own_input_tokens": 128235,
+        "own_output_tokens": 967,
+        "wait_s_sum": 330.0,
+        "wait_s_wall": 249.891
+      }
+    ],
     "spawn": null,
-    "own_model_calls": 0,
-    "own_tool_calls": 0,
-    "own_tool_calls_by_tool": {},
-    "own_input_tokens": 0,
-    "own_output_tokens": 0,
-    "wait_s_sum": 285.0,
-    "wait_s_wall": 285.0,
-    "plan": []
+    "own_model_calls": 8,
+    "own_tool_calls": 7,
+    "own_tool_calls_by_tool": {
+      "call_bug_reviewer": 1,
+      "call_security_reviewer": 1,
+      "call_test_reviewer": 1,
+      "list_changed_files": 1,
+      "read_diff": 2,
+      "search_code": 1
+    },
+    "own_input_tokens": 65607,
+    "own_output_tokens": 465,
+    "wait_s_sum": 1130.983,
+    "wait_s_wall": 846.0,
+    "plan": [
+      {
+        "specialist": "bug_reviewer",
+        "called": true,
+        "reason": "The change modifies core database logic and error handling in sqlite_utils/cli.py and sqlite_utils/db.py."
+      },
+      {
+        "specialist": "security_reviewer",
+        "called": true,
+        "reason": "The change modifies SQL query construction in sqlite_utils/db.py, which requires a security review."
+      },
+      {
+        "specialist": "test_reviewer",
+        "called": true,
+        "reason": "The change modifies several test files and adds type ignores, requiring a test review."
+      }
+    ]
   },
   "security_mode": "local",
   "scoring": {
-    "decision": "rerun_required",
-    "cause": "RetriesExhausted"
+    "decision": "scored",
+    "cause": "partial: test_reviewer partial"
   },
   "spawn_enabled": true,
   "run_log": [
@@ -107,6 +1869,94 @@
           "input_tokens": 0,
           "output_tokens": 0,
           "outcome": "GoogleAPIError: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}"
+        }
+      ]
+    },
+    {
+      "plan": [
+        {
+          "specialist": "bug_reviewer",
+          "called": true,
+          "reason": "The change modifies core database logic and error handling in sqlite_utils/cli.py and sqlite_utils/db.py."
+        },
+        {
+          "specialist": "security_reviewer",
+          "called": true,
+          "reason": "The change modifies SQL query construction in sqlite_utils/db.py, which requires a security review."
+        },
+        {
+          "specialist": "test_reviewer",
+          "called": true,
+          "reason": "The change modifies several test files and adds type ignores, requiring a test review."
+        }
+      ],
+      "children": {
+        "bug_reviewer": "complete",
+        "security_reviewer": "complete",
+        "test_reviewer": "partial"
+      },
+      "wait_s_sum": 1130.983,
+      "wait_s_wall": 846.0,
+      "own_model_calls": 8,
+      "own_input_tokens": 65607,
+      "own_output_tokens": 465,
+      "security_mode": "local",
+      "security_transport": "local",
+      "security_transport_detail": null,
+      "spawn_enabled": true,
+      "spawn_max_concurrency": 3,
+      "spawned": {
+        "bug_reviewer": {
+          "spawned": true,
+          "subagents": 5,
+          "model_calls": 33
+        },
+        "security_reviewer": {
+          "spawned": true,
+          "subagents": 5,
+          "model_calls": 27
+        },
+        "test_reviewer": {
+          "spawned": true,
+          "subagents": 5,
+          "model_calls": 63
+        }
+      },
+      "started_at": "2026-12-01T15:20:02+00:00",
+      "reason": "close-out: re-run after Nov 24 outage",
+      "status": "partial",
+      "scoring": {
+        "decision": "scored",
+        "cause": "partial: test_reviewer partial"
+      },
+      "retries_by_reason": {
+        "retry_server": 40
+      },
+      "error": null,
+      "model_id": "gemini-3.1-flash-lite",
+      "prompt_version": "4eda79561a8c",
+      "model_calls": 131,
+      "tool_calls": 112,
+      "input_tokens": 926067,
+      "output_tokens": 5794,
+      "duration_s": 2280.828,
+      "wait_s": 1130.983,
+      "attempts": [
+        {
+          "model": "gemini-3.1-flash-lite",
+          "langsmith_run_id": "8a481311-bfa5-4901-a737-4dbe952bca30",
+          "model_calls": 8,
+          "tool_calls": {
+            "call_bug_reviewer": 1,
+            "call_security_reviewer": 1,
+            "call_test_reviewer": 1,
+            "list_changed_files": 1,
+            "read_diff": 2,
+            "search_code": 1
+          },
+          "input_tokens": 65607,
+          "output_tokens": 465,
+          "outcome": "complete"
         }
       ]
     }
